@@ -1,0 +1,3 @@
+# Tested Termux/Android ARM environment for the current FastAPI source.
+# Includes the Pydantic 2 stack required by field_validator/model_validator usage.
+-r requirements-pydantic2-test.lock

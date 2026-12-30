@@ -1,0 +1,39 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+storage/study_materials/*
+!storage/study_materials/.gitkeep
+
+# Local configuration and secrets
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.sql.gz
+
+# Runtime uploads and generated artifacts
+storage/**
+!storage/study_materials/
+!storage/study_materials/.gitkeep
+uploads/
+instance/
+
+# Python and test caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+.env

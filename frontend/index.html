@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Academic Portal — Learning Path</title>
+<style>
+:root{--pink:#1b9aaa;--deep:#123b5d;--pale:#e8f5f7;--ink:#203040;--muted:#647586;--line:#d6e5ec}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 8%,#dff4f3 0,transparent 30%),radial-gradient(circle at 92% 22%,#e7edff 0,transparent 28%),linear-gradient(135deg,#f4f9fc,#edf5f8);color:var(--ink);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:16px 4%;background:linear-gradient(110deg,#103b5c,#176b78);border-bottom:4px solid #e6b85c;box-shadow:0 5px 22px #123b5d22} 
+.header-inner{max-width:1320px;margin:auto;display:flex;align-items:center;gap:16px}
+.sia-logo{width:100px;height:100px;flex:none;object-fit:contain;border-radius:8px;box-shadow:0 3px 12px #001a2b55}
+.brand{font-size:21px;font-weight:800;color:#fff;letter-spacing:.4px}.sub{font-size:11px;letter-spacing:2px;color:#d8edf2;margin-top:6px}
+main{max-width:1320px;margin:22px auto;padding:0 20px}.hero,.panel,.step{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:19px;padding:21px;box-shadow:0 8px 26px #123b5d10}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:15px;background:linear-gradient(120deg,#e7f5f6,#edf2ff)}.hero h1{margin:5px 0;color:#123b5d;font-size:clamp(25px,4vw,38px)}.hero p{color:var(--muted);line-height:1.5;margin-bottom:0}
+select,input{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffafd;width:100%;color:var(--ink)}
+label{font-size:12px;font-weight:bold;color:#78556a;display:block;margin:0 0 7px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-top:18px}
+h2{font-size:21px;color:#123b5d;margin:0 0 6px}.hint{font-size:13px;color:var(--muted);margin:0 0 15px}
+.step{margin-top:17px}.stephead{display:flex;gap:12px;align-items:center;margin-bottom:15px}.num{width:34px;height:34px;border-radius:50%;background:var(--pale);color:var(--deep);display:grid;place-items:center;font-weight:800;flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8f3f7;color:#174d68}
+.unitgrid,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.unit,.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fffdfd}.unit b,.card b{color:#123b5d}.unit p,.card p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:0}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--pink);color:white;font-weight:bold;cursor:pointer}button.secondary{background:var(--pale);color:var(--deep)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.tabs button.active{background:var(--deep);color:white}
+.question{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.question p{margin:0 0 10px;font-weight:600}.option{display:block;font-size:13px;color:var(--muted);margin:7px 0}
+.tag{display:inline-block;border-radius:20px;padding:5px 9px;background:#dff1f2;color:#125b68;font-size:11px;font-weight:bold}
+.notice{padding:12px;background:#f1f8fa;border:1px dashed #9bcbd2;border-radius:12px;font-size:13px;color:#466575;line-height:1.5}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.hero{display:block}.hero .tag{margin-top:12px}table{font-size:11px}th,td{padding:8px}}
+
+/* STUDY MATERIAL UPLOAD */
+.material-file{display:flex;flex-direction:column;gap:9px}
+.material-file .file-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.material-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.material-actions a{display:inline-block;text-decoration:none;border-radius:9px;padding:9px 12px;background:var(--pale);color:var(--deep);font-size:12px;font-weight:bold}
+.material-actions button{font-size:12px}
+.upload-dialog{border:0;border-radius:16px;padding:22px;width:min(92vw,430px);box-shadow:0 18px 55px #102b3b44;color:var(--ink)}
+.upload-dialog::backdrop{background:#071b2bcc}
+.upload-dialog h3{margin:0 0 9px;color:var(--deep)}
+.upload-dialog p{line-height:1.5;color:var(--muted)}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.dialog-actions button{min-width:82px}
+
+.admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.admin-nav button{background:#e8f5f7;color:#123b5d;border:1px solid #c7dce2}.admin-nav button.active{background:#123b5d;color:#fff}.admin-panel{margin-top:14px}.artifact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.artifact-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}.artifact-card button{width:100%;text-align:left;background:transparent;color:#123b5d;padding:0;font-weight:700}.artifact-card p{font-size:13px;line-height:1.45;color:var(--muted)}.artifact-meta{font-size:11px;color:#8a5a24}.artifact-table-wrap{overflow-x:auto;margin-top:14px}
+[hidden]{display:none!important}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 10% 10%,#dff4f3 0,transparent 30%),radial-gradient(circle at 90% 90%,#e7edff 0,transparent 30%),linear-gradient(135deg,#f4f9fc,#edf5f8)}
+.login-card{width:min(100%,470px);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 18px 50px #123b5d18;text-align:center}
+.login-logo{width:105px;height:105px;object-fit:contain;margin-bottom:12px}
+.login-title{color:#123b5d;font-size:20px;font-weight:800;line-height:1.4}
+.login-subtitle{font-size:11px;letter-spacing:1.4px;color:#647586;margin:8px 0 22px}
+.login-card label{text-align:left;margin-top:13px}
+.login-card input{background:#fbfdff}
+.login-error{display:none;margin-top:13px;padding:10px;border-radius:9px;background:#fff0f0;color:#a32626;font-size:13px;text-align:left}
+.login-note{font-size:12px;color:#647586;line-height:1.5;margin-top:16px}
+.logout-btn{margin-left:auto;background:#fff;color:#123b5d;border:1px solid #d6e5ec}
+.header-inner{flex-wrap:wrap}
+@media(max-width:520px){.login-card{padding:23px}.brand{font-size:16px}.sia-logo{width:72px;height:72px}}
+
+
+/* TEACHER WORKSPACE — four-item sidebar and responsive content area */
+.teacher-workspace{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;margin-top:18px!important}
+.teacher-shell{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start}
+.teacher-sidebar{position:sticky;top:16px;min-height:calc(100vh - 150px);background:linear-gradient(180deg,#103b5c,#145b6b);border-radius:20px;padding:18px 13px;color:#fff;display:flex;flex-direction:column;box-shadow:0 12px 32px #103b5c20}
+.teacher-sidebar-brand{display:flex;align-items:center;gap:11px;padding:8px 8px 20px;border-bottom:1px solid #ffffff30}
+.teacher-brand-mark{width:42px;height:42px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:21px;font-weight:900;color:#fff}
+.teacher-sidebar-brand b{display:block;font-size:14px}.teacher-sidebar-brand small{display:block;color:#c5e4e8;font-size:11px;margin-top:4px}
+.teacher-menu{display:grid;gap:7px;margin-top:20px}
+.teacher-menu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 12px;border-radius:11px;background:transparent;color:#e8f5f7;border:1px solid transparent;font-size:13px}
+.teacher-menu button span{width:22px;text-align:center;font-size:17px}
+.teacher-menu button:hover,.teacher-menu button.active{background:#ffffff1c;border-color:#ffffff40;color:#fff}
+.teacher-sidebar-foot{margin-top:auto;padding:18px 8px 4px;color:#c5e4e8;font-size:10px;line-height:1.5}
+.teacher-main{min-width:0;display:grid;gap:16px}
+.teacher-view{min-width:0;background:#fff;border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 8px 26px #123b5d0d}
+.teacher-page-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.teacher-page-heading h1{font-size:27px;color:#123b5d;margin:8px 0 5px}
+.teacher-page-heading .hint{margin:0}
+.teacher-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.teacher-action-card,.teacher-panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff}
+.teacher-action-card h3{margin:10px 0 7px;color:#123b5d}
+.teacher-action-card p{font-size:13px;line-height:1.55;color:var(--muted);min-height:42px}
+.teacher-action-card button{margin-top:12px}
+.teacher-panel{margin-top:12px}
+.teacher-step-title{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.teacher-step-title>span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--pale);color:var(--deep);font-weight:800}
+.teacher-step-title b{display:block;color:#123b5d}.teacher-step-title small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.teacher-path-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.teacher-upload-panel{margin-top:16px}
+.teacher-upload-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:14px}
+.teacher-upload-actions .hint{margin:0}
+.teacher-notebook-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}
+.teacher-notebook-grid .unit{display:flex;flex-direction:column;gap:9px}
+.teacher-notebook-grid .unit button{align-self:flex-start;margin-top:auto}
+.teacher-section-grid{display:block;margin-top:12px}
+.teacher-section-grid>.unit{min-width:0}
+.teacher-section-grid textarea{width:100%;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;font:13px Arial,sans-serif}
+.teacher-view .notice{overflow-wrap:anywhere}.teacher-view,.teacher-panel,.teacher-section-grid,.teacher-main{min-width:0}
+.notebook-subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.notebook-subnav button{min-width:0;min-height:44px;padding:10px 9px;background:#e8f5f7;color:#123b5d;border:1px solid #c7dce2;white-space:normal;line-height:1.25}
+.notebook-subnav button.active{background:#123b5d;color:#fff;border-color:#123b5d}
+.notebook-section-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:13px;min-width:0}
+.notebook-section-cards>.unit{min-width:0;overflow-wrap:anywhere}
+.notebook-bloom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.notebook-bloom .tag{background:#fff2d6;color:#765315}
+.notebook-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.notebook-videos>.unit{min-width:0;overflow-wrap:anywhere}
+.notebook-mapping-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #d7e1e8;border-radius:10px}
+.notebook-mapping-table{width:100%;min-width:620px;border-collapse:collapse}
+.notebook-mapping-table th,.notebook-mapping-table td{padding:10px 12px;border:1px solid #d7e1e8;text-align:left;vertical-align:top}
+.notebook-mapping-table thead th{background:#edf4f7;color:#173b59}
+.notebook-mapping-table td .mapping-value{font-weight:700;display:block}
+.notebook-mapping-table td .mapping-reason{display:block;font-size:12px;color:#64748b;margin-top:4px;min-width:120px;max-width:260px}
+.bloom-reference{margin:10px 0 14px;padding:12px;border:1px solid #cbdde6;border-radius:10px;background:#f8fbfd}
+.bloom-reference table{width:100%;border-collapse:collapse}
+.bloom-reference th,.bloom-reference td{padding:8px;border:1px solid #d7e1e8;text-align:left;vertical-align:top}
+.bloom-reference th{background:#edf4f7}
+.bloom-toggle{margin:8px 0}
+@media(max-width:900px){.teacher-shell{grid-template-columns:1fr}.teacher-sidebar{position:static;min-height:auto;padding:12px}.teacher-sidebar-brand{padding-bottom:12px}.teacher-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-bottom:3px}.teacher-menu button{width:100%;white-space:normal;min-height:46px}.teacher-sidebar-foot{display:none}.teacher-main{gap:12px}}
+@media(max-width:680px){main{margin:12px auto;padding:0 10px}.header-inner{gap:10px}.sia-logo{width:62px;height:62px}.brand{font-size:15px}.sub{font-size:9px;letter-spacing:1px}.hero{padding:15px}.teacher-view{padding:14px;border-radius:14px}.teacher-panel{padding:13px}.teacher-path-grid,.teacher-quick-actions{grid-template-columns:1fr}.teacher-page-heading{align-items:flex-start;flex-direction:column}.teacher-page-heading h1{font-size:22px}.teacher-upload-actions{align-items:stretch;flex-direction:column}.teacher-upload-actions button{width:100%}.notebook-subnav{grid-template-columns:repeat(2,minmax(0,1fr))}.notebook-section-cards,.notebook-videos{grid-template-columns:1fr}.teacher-notebook-grid{grid-template-columns:1fr}.teacher-section-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.teacher-menu{grid-template-columns:1fr}.teacher-menu button{min-height:42px}.teacher-brand-mark{width:36px;height:36px}.teacher-sidebar-brand b{font-size:13px}}
+
+
+/* BASIC ROLE SIDEBARS — existing theme and dashboard components retained */
+.role-sidebar{position:fixed;z-index:20;left:max(12px,calc((100vw - 1320px)/2));top:154px;bottom:16px;width:228px;min-height:calc(100vh - 170px);min-height:calc(100dvh - 170px);overflow-y:auto;overscroll-behavior:contain;background:#123b5d;border-radius:10px;padding:14px 11px;color:#fff;display:flex;flex-direction:column;box-shadow:none}
+.role-sidebar-brand{display:flex;align-items:center;gap:10px;padding:7px 7px 13px;border-bottom:1px solid #ffffff30}
+.role-sidebar-brand .teacher-brand-mark{flex:none}
+.role-sidebar-brand b{display:block;font-size:14px}.role-sidebar-brand small{display:block;color:#c5e4e8;font-size:10px;margin-top:3px}
+.role-sidebar .admin-nav{display:grid;gap:6px;margin:16px 0 0}
+.role-sidebar .admin-nav button{width:100%;text-align:left;padding:11px 10px;border-radius:6px;background:transparent;color:#e8f5f7;border:1px solid transparent;font-size:13px;line-height:1.35}
+.role-sidebar .admin-nav button:hover,.role-sidebar .admin-nav button.active{background:#ffffff1c;border-color:#ffffff40;color:#fff}
+.role-sidebar-menu{display:grid;gap:7px;margin-top:16px}
+.role-sidebar-menu button{width:100%;text-align:left;padding:12px 10px;border-radius:6px;background:transparent;color:#e8f5f7;border:1px solid transparent;font-size:13px}
+.role-sidebar-menu button:hover,.role-sidebar-menu button.active{background:#ffffff1c;border-color:#ffffff40;color:#fff}
+.sidebar-bottom{margin-top:auto;padding-top:16px}
+.sidebar-logout{width:100%;text-align:left;background:#ffffff18;color:#fff;border:1px solid #ffffff55;padding:12px}
+.teacher-sidebar .sidebar-bottom{margin-top:auto}
+.teacher-sidebar .teacher-sidebar-foot{margin-top:14px}
+.teacher-menu .teacher-submenu{display:grid;gap:4px;margin:0 0 4px 34px;padding-left:9px;border-left:1px solid #ffffff45}
+.teacher-menu .teacher-submenu button{font-size:11px;min-height:34px;padding:8px 9px;color:#d7edf0}
+.teacher-menu .teacher-submenu button.active{background:#ffffff20}
+#portalMain[data-role="admin"],#portalMain[data-role="student"]{width:calc(100% - 260px);max-width:1060px;margin-left:max(calc((100vw - 1320px)/2 + 260px),260px);margin-right:auto}
+@media(max-width:900px){
+ .role-sidebar{position:static;left:auto;top:auto;bottom:auto;width:auto;max-height:none;min-height:0;margin:12px 10px;padding:12px;border-radius:8px}
+ .role-sidebar-brand{padding-bottom:10px}
+ .role-sidebar .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+ .role-sidebar-menu{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+ #portalMain[data-role="admin"],#portalMain[data-role="student"]{width:auto;max-width:1320px;margin:12px auto}
+}
+@media(max-width:420px){.role-sidebar .admin-nav,.role-sidebar-menu{grid-template-columns:1fr}.role-sidebar .admin-nav button,.role-sidebar-menu button{min-height:42px}.teacher-menu .teacher-submenu{margin-left:18px}}
+</style></head>
+<body>
+
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <img class="login-logo" src="data:image/webp;base64,UklGRqYaAABXRUJQVlA4WAoAAAAgAAAA2gAA2wAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgguBgAADBZAJ0BKtsA3AA+nUieSqWkIqcpWLmQ4BOJTd1sAIJQI7tryF+q+0ny1tXPivUA/UeQnY3mQ9E/8f18/7n1mfdf7iP64dN7zHftV6yPpN/xfqS/2v+udcf6GPlq/uZ8Tv7dftV7VWD3cZ/yv40eefjG8+ftv7W/I9fX6wf8T0E/mP3X/H/b19Ff33vJ+P/9T6gX5N/LP8RvT4APyr+d/6H1M/m/9v6DfYH2AP5b/P/9fx0H2z/A/s38AP83/rn/j/znvE/2//m/zn5qe5L6O/8H+m+BD+c/2T/t/4z2uvZb+33s9fsR//yxX8BxT4T1uvUoS47+0VXy2XE7/17UnJHsZlNhFRmgX52KBzpEZA6fFKGYQNfmg2/XsYQT/QwztcJMBX7CBX8yXIJqxj66Z0oR9h6dCp3KX6Md2d6lFMmkVg9NMhlyWM9f3lAbqoL3i3yRWXN1dc6OGN+Z/ENBmLrKBKbgHiV8tTEYb7W22ER5DCz2DIDUTBkU3ofKvTEMhOwS+5IzSw0q0Lxpms62vNL86pC09r6/hGLRdJklul/3F0+mdJAVUKubwuWTywTY8tTBdY7aBVGUx4aSSrEN3+TvVk5qnBoPQ68PamozdW3FNKheJqjy7X5f4q5SdKFFnbiv4GbiObTjmtxN4f1qVD4DJNggJE+SdiLMUeyar9fMIicp+aoTztCnYPbGXaqkg8ISf+3ns4FZyiWdWUIkxzYyEhYn/nwa+cZ75qZlYDB3JVrsE3wZKtK5+M0JkhTAK6JVcSHLEaycAreICROPrRd//k0FWTqeWLeVd6M/6dfpmsxyTJk/vvS6DbKC5ENj4991C134zyavfLcDHzMRKPakIC373mCSC+ttCIVFPu7B9s7G3luh4R5Ok15WIlRjAzc7Y7UEtadhGeO/eXd2e3PLygLLHyJicUAXh2C8neXLYBQFK3uGsiuKZVgKQcG8Y4jgAP7yyaxhRPf88c/lV+nPGD/49v4wfOBOuLOiD3utBRCd6rB3xIFGQ4GhNmzbt9tII4z8FX4dDS+gyecJYm2XTZwMOBYwufMvCRRpdByLt8tBhQ8MkqV5domrUcRLc2OugyZOc9vNA9y6iKmNakIpX4B9cJS9ZRo0ABfGuB31qnveVFPisB/im5MMONOFtPVdl4faXHSic4DsZeVg/KkG3xUkOFp0QsV3jYRT6fRgjyEgotuEl9wlXXfN95lxYSl0IP/6I2K6VDU96PVC6HVi96s830p/JpVeq4YS1HnSOZ+JLutAxz0iKcfown7V3GkNOXBCvm/aAD7t2lmvE0UrNQgq6PFNBkAFXiaitzOyl+GrQBzGimpXmina43ifJKjNlVuTuIv1Y6wm6QA9yjfM37zywYvkOtAbcIfAdkT1iUVgKqJn73aKvPnVdBPGz2i6fNEitxbavBdzkWSd2sg2gI+C8GrUo4j0QXxpeHyjufAVoWPzIKzsHMR68dpmU8bWREHPL1wNAUz+eq/Y/6pmYR8p2a0+/tPySyAzZRt73FoIQ2X8fLAxsR/oLNrnirsy/tmTEOvgpdaAvHAxahhQuMh0o2teRP3PhZ7fJQNYliX/nKw6TtF7+LkJmLdYEM92TW45xHUIAqx4l3QpevMWlHqNvIVEo27WvA/e++mulB2M3vnYnbhwEApPQue/qkvi1uQUcvLzjbQGfdkmHi0DLFUileeY04H2XqzEPsTdw1reeqpm2qOuqz6ulpFnzYhZ1FmZ1xbjCIeFqTAUfwLMEKo2UhTmybZW/2k8HMy25bJL5xsUYJsshc3IJzVIWaMSJjvPApqqouUHYDvheJhwLRONnzQtvm+0sk7yYqFSpoLjIvne75uBHBhayJpsXWdIuO/8OfBxf1tHg1r1TARLGq6zfX80/TRTMjhTh7RGQH9B1LYNdSQZpHJatg25n6XUQ8pCENN9sQxIKDwGof6QlNWVPHXwnt4VkaHzLKJX50VyU4PTP05zdFDjm6+Lix89WP6PI9sF+pElh9ylAGwl7+fKw2qelm7SiKelpLR1reqPAQJpXoest3WLdUgAgSJUWRCgrqmPREdWitQbDkyjS3g0dPxq/JiGnXl1FYd5vLXZulpO6GYvazMJDp6d6Tog97ZyStYV2JgxOOQO7+0hgU6ULNIrG3c9DTWHEIfMjGZDzGHbeWV8t+KQoIDO/j5w2pQ26PTbR1q9rse7DKdCYTKdGNOFcCp8yz/WboPqZeTS+1fdgFDsT5Nue8A8QeRIX91jWpCgLrmwnsaLk4NnzHcrkVM5v0MoAl4W4tlIj5rCtdJ2b6n7PYhEwmlbJcG9m+pzijJM+p0r77ubr2JK4CtKrvHwZsYKJf8QfiVMCoMokwyAveFfIZdU481f1UcwdCDokKh5uJQWqAa0u7acvLuUr4zVv/e6jizk+hYjEh2zXPz2hIKdBAcVloApa8YUDlZdMg01zWUgznmWHQMTxBojkTf4vj9Ol9HCJl0nPpIhp7BnvskRmB7hvIublJaiJ6Jg35XCmaDS368wtXDMYXn5p6ffuEkwas4j5m/5h+HGRld/giHG9oPKyXJLD7xQLJ0ZhBBo3A2UOFS18OU6WGxPRZ2+QbZa/0oXj0wXlyhk4qo19kLqpH/x+L7bBsoK79RYtH1Q0oZPUac7KOjwampBgOYkPonUCVTZNMHFDxKdGuhXEdZtkjNylbn4tseieAaC/LKlKvKoJTDRmYYMvJ8885rDqVUME8VHdvy7rgW/hnFCtj/GDKXci51Y81Yoh6kwrGjoJqbi6x3UUMq8zza4vq3s+DO38lyJ3voOmpcX7+2/FxjO+9bwEYW3tVb9xfBhcUglNsiYpuKPC7geyBXgHSr1YRvNtdBU2DH65vlybeOgqBKMThcxNW/pfDPv3KitHQnuvjXSrmhIUGDGVdLyYu+o6Fwt8dicJmUG5TisjjbiFX9byV1AC0FZTEC+svmwM+x4B8IfiSdiTaB+AEjHQ7L+2nD0vocEERBGP7Mz6dLHdwEaGLaWUjRn/U+wSmAImsZB8GnGu/f6NAKTTUL1rlulHYNwbti8+MwD4ctCUDgn83xngMhxMCr2W24gfoZ30VntRO/0G8b0KnTXfR5M2ujREY9OXo68frEATPz+pMN8217wsxJ41/9uIByK87hhPDigYsmn/Gc38e+jI/21q8WG+wiTGJNk/D5A0q+OW3utAzFUnAEozQ9z6G+6hmXTxtIqjTuUNzHD2lpfsTQpHnAIxYAhQBnCvAE6ZzRGH/AeaNDMpIzxhlcbynptwUC3y86o3dfdbNY+Pfo701P+Tnq0uv7jtE4zzOah6QtxPzfXHvpdQ6+bUJH1nE6yAs8UC+o6gocx/v7LKb6xyrzoJpTKQBxx6IIVfllZ+a3XJNVKJZ5dWY7SyzpKxv/g9Nn7jk27t3qPC/AQfEISpv9rh1/ZzkVgd/ZN9Dt9sZ0awN+n+HVLPDD9DESTF1Hp+oJUAP1GZUImGvhL/erZ0b+c1FjWQCUXkGOmUISRiut+bCAZ0QgCd1p7l7cBfhauvciaSeXO2VmwYa2mxcQKGOXTboOOJWtdEnOmPtuS6+FuQari2LQMtXzp93QszDDaFzY2L+pymDn+MaNPoTNFoA25xR5Ot8QE8ulJhN2gb3KBFU7gCvo50j3jY0ay3J+3x7sVL2QB69eZu9Hlo1fkQV6ean+dWQ+5GTHxLligufMQ6W3Bq/BYETDBp+sLGSacWxgv83bWqlB5VPYjV2CK8rT3Jm7lCwxyFy5WWtg57eusYjMCWXYvCHg1bOL5+9fOMCVflRNFujf8yO9Retf2ZkGTfE2SsZuqGBLbPv9mRIxfVbzLXrXgynuVSA2+UKPG8TIkxt2E5yXQgjeBt95m1YDdLH0W2J7GR2BAf+LcrM14qcF3gWMWFESqIr+uv04VGX9AwkqwfSaxT0fR9q40OYU9IVnFodm96ECGPHGHpZRIOGDJ6c337UCzlVUgv+RSzn+WAX1jA4dIOuSc4dVP/euwEMlXqlOGRmPA99M+ueIRnGu5Agrkx2NUQhN8ap4pcQ6uF0bue7/+OOeoepk6iM41oqnSvKsB7hduKVgz7MhXOlbVsg/w8/Lr8c8piC0Mr2Cm6if+uD3qEJIWlLfSX8BZSY5UraFnHzK0V1DytAt0FAvkoTCWUIlFEBI4SfKzgazwQPbasFHPWhHV36/6VIr4CKXjtZwBlJQoBlZ592slmgiqad2qZfxopm2zcFDs8O+CbWMi0Zjjp3YBDsXDQ6l173GToxCZqDbps+BRrbpInQlaK2+uvGJo2OiSfhanv3NggSYvtRtlZvpN/jK2i9UCICnFrwiyvzkjMpdbp19cBQgR4h7Ov9neDJPYfzg2umcvVmJU8qWhiceYvZUKb5F9AkA7fn836Y9Uu36/I9EWoH++ZfUCMgNSSozeDLT0qcvMWOlTBYY/Jd1InISFJ9Xps8ibviL/iunzpaxqWv4SmH1+Jm7iZHgrZwgr3g+lzJQxYJW7UibtEXbywFIXZwt8iNw51Bgks96qixS+VxA9hpN5bB/cigE3hDPkvkJVuBl87bQBsL2y+a+Xe+UDe4YQsSzcyz/CHOPPafHhw428vq/VKlwAbx0abrzelpGNMcm5kt+0wY1bZy9ljjjE/UH6r9CcRQcXFdOnlJEXgs6NWo9ZpWvNK14GiYLy7FPx8y/LRucXDpfl+6h2T7a7VNn9mVxhTn9MffUtOgXrmJNJzx7+HnoGvs81UZMfO3uA4p43YhV1j3g/fGiLUUpV3zbkJ5LS3LS21OYFF0dmyA/LQsasDSWPqGWuQCde+8ittfuAPEUkCxP57X3davNIA/yOSN3jnvdG8yYXezJECFZQd4UO2ReDYzX//hafdtUR7bIQkUuKkIhawEvnekSpcbpGVSYN8jzwCcQ6ndx2fYKLpuMf5KexUOcn0x93JyaQKaCu5VJCR25zHrwnrSvwGjWkhPZjfjlk9AEkJEwiy41O/GXK/IEuERopIoj/mQgRPyLBfgNlKQEWEt4W5RDIu/9Xr5qUaZJuZtVZV1Bvxxqz92wNLO7eXraNT6+BOb3F1YEBHAlCQeNlkQyg3HUJ2c5VlYdYX/415f2ORgHJ1KQqOl9Zai3NDRbix1jY9Vuu8jzuxmQbTf2/CFKMr1cUbHHbpBFJhpl/RDFc/84KaXsd5iGv5J0wmRgyr/3iiNlPTrJrAzykA+5HMScUrd7UGuQI7xb1SGL3l+HiIQhyFU5H5OydsiWgaIRivBASO1xkV4sY5tcq1/EJ/NYWo3DTpwPedP5vnXWt7vaRZl2E6KpUNK076T+CjigFSJqUh2KscPSKQbt2bL/1zs8zFUh6TDegPoX27aKkWFMQbjYHpTNEyacD+72yqj9ijXvh4SJk7QT2Lou8b06WLl6hqvfDC8kt/2M3xYj9tcz7TJ9ocF65wPYOdJP8MA+nNsIC14sa7GKvXyEgMMyFO6MV5Z8Vr7mb/ol1CoZ1YdActtl5HdF7eGf8IFvLmjgMQp4FRDFSv+w+QpzfNwae5hxJun69dUTO5NtZmir34B/3tb7Hi0YyfBGmRqbYPCviD1m9q+VRcse6ESYnHS/Bf5LGIZDohADFY69e3PR107WznvFQBNNxWyek/ftMZpaM76YEcOkX/Twv11ntCgZLntSpyB8lJNQhJsJUl1KFcOsWCeDMb5dKl5MGpVq11A73dblwigaJZvToXgfTNut2gnVAeKVnPnYTSywn0od4wVLxGEdSCYKeJLVDBL1bFUh6zMHCbdNFKIUdasmnLfBK2zHOWY+CRRXxJilMPNMWe1lV3vCwtiatbe6ZQ8y1KL42DIXih01DM4vxJH6NfQQKRgw0/oS/fznaXG2Y9KVYkeqZ1FH2Wmmkgchv2x6udpIK+byeKXgQfP/DXU/DgMGa0Az1t7udwSQjBgeaEnnt2IMaa2YyFkx8s+n4t9qY++J35qm2isYL8fDIBJUx8jYmyZMRtZaAcG9N9KNmhYfFOkxpNxSDZzN2GF6hrO3p+QdQX22jJvFgmC2UcLBLeHGus2O6HywuPHL6q7F5VIcNHpOGP/zbC0i8j6/9BbylessuKEyylkKWRSSrV10TIOtlVWU0BoMSZkuRx3pMpJHyLxmSvZyZ5DTV8FbyYl3qHGq8+FQmQ3lqmpk5DdaP5/2snIdu1nzsW0iAMjQrIT6+PHGRMlullvESz/P6bjWnUKHO+DWDqsksPRkn058Nt7E5eUx4fJ1u/wbFpLMWRaBzonQVnPIUi7dQRbl+LwtYNq83ui2fcR52+XaWk0JtBK4iMtZICjXHeaOoOzBe9/phyn2I4SspPieot7ursIzj2qY2we4rrfSRML+lA8qsBVUo2201GIyNF8vp5tIIFuWa+7xbW4y8IUQWuuqBux/Ek36ZaObOQ8COI23txjrEg0ytqrWi2Bd5kMpOCukPsxAqsz5XNYvYK/EnVVa7JXRYFtZUKVn2jrF0QidwAaW5WdtI696lau/sbTPYNbo3r+L0dNVw+j/EsBN6ORvPJ2bA3wAj7ZaV0vC5O9iGh11gOl0Om/GZ811m9Vl4gHmzHflBxL6cjR427PtkYihR5X07tw6NZH5ZjXRodF/YXT9mj85d2fBsrqZZc0bYXi3Gfr7gYUelOotfsmnL0IUPk+8q/R4g68P5rtZaCWv5TK3TY7n5ju7A2qbgI8szECtSSppUWhcuAtKO7p5By8tEMSPG+TO2Jp7ei2zmaqcjXW7/gCxXdBv49cdbrZejPPAmVfufIEpjU1yr94HHM24/T8m37KG+LbXOVLAIX/CnsPCX/+4vrP3IsDOR3kntHXJdnELY7qW2Ph02WYpFGX39zWdnsvJnrgnWT8RBahK7ABawe1vNUvjMaNOgihorwb3rA5ymrGnG8avipydGu+NFlH5q1pk8CpEhv8XRkNoe12Lkh/al+HOD7Hrz4gHbhO0hoUzt3bazvtpijVaYnbzeghOJmKY0mFSY7dOErlaXfzrbwU7WwmENJFxxOyQ+QoYQOaMhuP7GEFwudVcDgj4EXnHaex9XElk0pGNTR9i2zi/8T5rXjtNbSSOgPwVJiX1vHueRcyC9b1sty4RXB2k2iEdxGrvQjpxPzH7hX5/KbgUgYN9YXaVYVo048rWPWXJ7xnbc46C8FJoNaGKUYf+vXqKVBSooxOvJT9cLi+Ko7QxMpC2FYC2HgsdVRSMCIpUliBy4rE1gsMBJ8cGSUT+lTa+KvIxJbhM8YsYhXFurxtN/nJhNI7IYvNJvWD6dqIMHptvNVk7onqNVQ9N880VhASJS7kv8SvVC2mAfaaZ2J5I/YPB8f7DrK9rQk61wXLw1Gd2umvFzzJZoU8K+JFKbgM29+CctKQair2S4TPIz+P0Fhv3+faVbmL3UZa/1Ycks/n91JuAEVFlY6Ok9cKQJM3KMD18sevRJSPRBzwdNJGZo1qvHybaZtoYU1Zz+2aSYIjgi+WB2QI89+IhHDmKvVWb6AM7u228CcNKiF0R37N5zUCliyKVy44ras3luhpGUwPGz9QcfmazyAMlAUefaHXeltpk/TyZ1raLpwK4QYlOTrim2RKjFDdKkesNJd8rIbeEtWGy0x2Y/rwjWdJ6YrGozwNESCRk6YuR4OFpGjybiLQpL+qC4+l0S4RlS8FjhW8vBvcdv8csPh6f/snvIs99w6I0W9H4vKkfOwKOG1pU2GPtT/dXoA3wUCieYqnlkgcFXUO7bodp7NRp7aN/J2b88Bptp2BPCS2SYLfFZmWgi8knCpQepal+P/Ag5JfQG5GsCIjiz3upiIrcYRCpEwtnGR0XQZYyCZ2V/0kGHYMxZBPiYqzDzgDlCwyXqR1B5jRpS40KUQXOWB5IqQl8QjOkT1IWcqUs/4VzunA9PQxxeyuAbM0CZiZvoF4yIFyxAOWOy0nlzlZtfpBTVWhKo3V2WXanETA6DbszZoygz0/Rwv8IAn4t5Fxmq9yCoc0Xx3lhNfErgrcIoJzMDx0GP+vU1arkykJfoCkmQjT29rzyGLGsVuaplDgos5cUErkFlY2Kh6SdjGk19yG8hcuDRQye33c1PxFi3FdtM6bLOIYfouyfobmY+RLcgn6SZiahVGqS5eagCOOeUv7f5gUI6D+9FYpveOtiy1niwFqIPwDrmPvna5wx1XTV6zW2VhozPMoWM1rF7DWz9geDFDp10OxinbbTsk2o2lngW5m5LNlxuPINYm5mzQsJzZ4cwc0YR7TEQGL9K9+URxE1ICukokhpZSnuU6d53Wgnv3kQorJUL0hfLQExXwDggP6XSLAXS+VsguOhkb9lt1x5yU4uoBewLNSdAWW8IO2sKsu1kflPI1ekU1c8TeB+A95hGnPgA1L8QsyWDZlyyIvgkyWsKx3moq+ZVfBGJ1zeDDTsFa0E1IJHJ7r0yAULcwRoIlZ1fmDBSs9fvZ9jSxoHEpCoAAAA=" alt="The S.I.A. College of Higher Education official logo">
+    <div class="login-title">THE S.I.A. COLLEGE OF HIGHER EDUCATION</div>
+    <div class="login-subtitle">SMART ACADEMIC PORTAL • SYLLABUS FIRST • LEARN STEP BY STEP</div>
+    <h2 style="margin:0;color:#123b5d">Secure Login</h2>
+    <p class="hint" style="margin-top:7px">Sign in with your college User ID. Your dashboard is selected automatically.</p>
+    <form id="loginForm">
+      <label for="loginUsername">COLLEGE USER ID</label>
+      <input id="loginUsername" autocomplete="username" placeholder="Enter Microsoft ID" required>
+      <label for="loginPassword">PASSWORD</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button type="submit" style="width:100%;margin-top:18px;padding:13px">LOGIN</button>
+      <div class="login-error" id="loginError" role="alert"></div>
+    </form>
+    <p class="login-note">Use your authorised college User ID and password. Your dashboard is selected automatically from your account role.</p>
+  </div>
+</section>
+
+<section class="login-screen" id="passwordChangeScreen" hidden>
+  <div class="login-card">
+    <div class="login-title">Secure your account</div>
+    <p class="hint">Your administrator issued an initial password. Change it before entering the portal.</p>
+    <form id="passwordChangeForm">
+      <label for="currentPassword">CURRENT PASSWORD</label>
+      <input id="currentPassword" type="password" autocomplete="current-password" required>
+      <label for="newPassword">NEW PASSWORD</label>
+      <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label>
+      <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <p class="login-note">Use at least 12 characters. Choose a password you do not use on another site.</p>
+      <button type="submit" style="width:100%;margin-top:18px;padding:13px">CHANGE PASSWORD</button>
+      <div class="login-error" id="passwordChangeError" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<header id="portalHeader" hidden><div class="header-inner">
+<img class="sia-logo" src="data:image/webp;base64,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" alt="The S.I.A. College of Higher Education official logo">
+<div><div class="brand">THE S.I.A. COLLEGE OF HIGHER EDUCATION</div><div class="sub">SMART ACADEMIC PORTAL • SYLLABUS FIRST • LEARN STEP BY STEP</div></div>
+</div><button type="button" class="logout-btn" id="profileBtn" style="margin-left:auto">My Profile</button></div></header>
+<main id="portalMain" hidden>
+<div class="hero"><div><p id="welcomeGreeting" style="font-weight:700;color:#176b78;margin:0 0 8px">Welcome!</p><span class="tag" id="heroHeading">STUDENT LEARNING SPACE</span><h1 id="heroTitle">Your semester, organised.</h1><p id="heroDescription">Choose your academic path, review the available course information and practise with learning activities.</p></div><div style="font-size:54px">📚🌸</div></div>
+<div class="notice" id="roleAccessNotice" hidden style="margin-top:17px"></div>
+<section class="step teacher-workspace" id="teacherDashboard" hidden>
+  <div class="teacher-shell">
+    <aside class="teacher-sidebar" aria-label="Teacher navigation">
+      <div class="teacher-sidebar-brand"><span class="teacher-brand-mark">S</span><div><b>Teacher Workspace</b><small>AI Academic Notebook</small></div></div>
+      <nav class="teacher-menu">
+        <button type="button" class="active" data-teacher-view="dashboard"><span>▦</span>Dashboard</button>
+        <button type="button" data-teacher-view="notebook" aria-expanded="false" aria-controls="teacherNotebookSubmenu"><span>✎</span>AI Notebook</button>
+        <div class="teacher-submenu" id="teacherNotebookSubmenu" hidden><button type="button" data-teacher-submenu-shortcut="study_materials">All Study Materials</button><button type="button" data-teacher-submenu-shortcut="quiz_mcq">MCQ</button><button type="button" data-teacher-submenu-shortcut="quiz_mcq">Quiz</button><button type="button" data-teacher-submenu-shortcut="study_materials">PPT</button><button type="button" data-teacher-submenu-shortcut="question_bank">Question Bank</button><button type="button" data-teacher-submenu-shortcut="co_po">CO–PO Mapping</button></div>
+        <button type="button" data-teacher-view="review"><span>✓</span>Review, Edit &amp; Publish</button>
+        <button type="button" data-teacher-view="profile"><span>◉</span>User Profile</button>
+      </nav>
+      <div class="teacher-sidebar-foot">Institution-wide Teacher access</div><div class="sidebar-bottom" id="teacherLogoutSlot"><button type="button" class="sidebar-logout" id="logoutBtn">↪ &nbsp; Logout</button></div>
+    </aside>
+    <div class="teacher-main">
+      <section class="teacher-view" id="teacherViewDashboard">
+        <div class="teacher-page-heading"><div><span class="tag">TEACHER WORKSPACE</span><h1>Dashboard</h1><p class="hint">A single view of your Academic Notebook activity and publication progress.</p></div><button type="button" class="secondary" id="teacherRefreshBtn">↻ Refresh</button></div>
+        <div class="cards" id="teacherDashboardMetrics"></div>
+        <div id="teacherDashboardNotice" class="notice" style="margin-top:14px" aria-live="polite">Loading your notebook workspace…</div>
+        <div class="teacher-quick-actions">
+          <article class="teacher-action-card"><span class="tag">CREATE</span><h3>Start an AI Notebook</h3><p>Select the academic path, upload a syllabus and let the AI workflow prepare the notebook sections.</p><button type="button" data-open-teacher-view="notebook">Create AI Notebook</button></article>
+          <article class="teacher-action-card"><span class="tag">MANAGE</span><h3>Review your notebooks</h3><p>Inspect drafts, revise generated sections, approve versions and publish student-ready notebooks.</p><button type="button" class="secondary" data-open-teacher-view="review">Open Review Workspace</button></article>
+        </div>
+      </section>
+
+      <section class="teacher-view" id="teacherViewNotebook" hidden>
+        <div class="teacher-page-heading"><div><span class="tag">CREATE</span><h1>AI Notebook</h1><p class="hint">Follow the academic hierarchy in order. The full institutional offering register is not displayed here; each subject selection links directly to its institutional offering.</p></div></div>
+        <div class="teacher-panel">
+          <div class="teacher-step-title"><span>1</span><div><b>Select Education Level</b><small>Begin with the institution's academic master data.</small></div></div>
+          <div class="teacher-path-grid">
+            <div><label for="teacherPathLevel">EDUCATION LEVEL</label><select id="teacherPathLevel"><option value="">Loading academic levels…</option></select></div>
+            <div id="teacherPathStreamWrap" hidden><label id="teacherPathStreamLabel" for="teacherPathStream">FACULTY / STREAM</label><select id="teacherPathStream" disabled><option value="">Select education level first</option></select></div>
+            <div id="teacherPathProgrammeWrap" hidden><label for="teacherPathProgramme">PROGRAMME</label><select id="teacherPathProgramme" disabled><option value="">Select stream first</option></select></div>
+            <div id="teacherPathYearWrap" hidden><label for="teacherPathYear">YEAR</label><select id="teacherPathYear" disabled><option value="">Select programme first</option></select></div>
+            <div id="teacherPathSemesterWrap" hidden><label for="teacherPathSemester">SEMESTER</label><select id="teacherPathSemester" disabled><option value="">Select year first</option></select></div>
+            <div id="teacherPathSubjectWrap" hidden><label for="teacherPathSubject">SUBJECT</label><select id="teacherPathSubject" disabled><option value="">Select semester first</option></select></div>
+          </div>
+          <div id="teacherPathSummary" class="notice" style="margin-top:14px">Choose an education level to begin the academic path.</div>
+        </div>
+        <div class="teacher-panel teacher-upload-panel">
+          <div class="teacher-step-title"><span>2</span><div><b>Upload Syllabus / Study Material</b><small>After selecting a subject, upload its source file. AI generation starts automatically after upload.</small></div></div>
+          <label for="teacherNotebookFile">SOURCE DOCUMENT (PDF, DOCX, PPTX OR XLSX • MAXIMUM 25 MB)</label>
+          <input id="teacherNotebookFile" type="file" accept=".pdf,.docx,.pptx,.xlsx" disabled>
+          <div class="teacher-upload-actions"><button type="button" id="teacherCreateNotebookBtn" disabled>Upload &amp; Create Notebook</button><span class="hint">No separate Generate Notes button is required. Generation starts automatically after a successful upload.</span></div>
+          <div id="teacherNotebookCreateNotice" class="notice" style="margin-top:13px" aria-live="polite">Complete the academic path through Subject before uploading.</div>
+        </div>
+      </section>
+
+      <section class="teacher-view" id="teacherViewReview" hidden>
+        <div class="teacher-page-heading"><div><span class="tag">WORKFLOW</span><h1>Review, Edit &amp; Publish</h1><p class="hint">Manage your notebook drafts, AI candidates, approved versions, review and publication.</p></div><button type="button" class="secondary" id="teacherReviewRefreshBtn">↻ Refresh list</button></div>
+        <div id="teacherNotebookList" class="teacher-notebook-grid"><div class="notice">Loading Academic Notebooks…</div></div>
+        <section id="teacherNotebookEditor" class="teacher-panel" hidden style="margin-top:18px">
+          <div class="teacher-page-heading"><div><h2 id="teacherNotebookEditorTitle">Academic Notebook</h2><p class="hint" id="teacherNotebookEditorMeta"></p></div></div>
+          <div id="teacherNotebookSections" class="teacher-section-grid"></div>
+          <div id="teacherNotebookVideos" style="margin-top:18px"></div>
+          <div id="teacherNotebookWorkflow" class="teacher-upload-actions" style="margin-top:18px"></div>
+          <div id="teacherNotebookEditorNotice" class="notice" style="margin-top:12px" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="teacher-view" id="teacherViewProfile" hidden>
+        <div class="teacher-page-heading"><div><span class="tag">ACCOUNT</span><h1>User Profile</h1><p class="hint">Review your institutional profile details.</p></div></div>
+        <section class="step" id="profilePanel" hidden style="margin-top:17px">
+  <div class="stephead"><div class="num">P</div><div><h2>My Profile</h2><p class="hint">Manage your short bio and complete your academic placement when the institution records are available.</p></div></div>
+  <div id="profileStatusNotice" class="notice">Loading your profile…</div>
+  <div class="field" style="margin-top:12px"><label for="profileBio">SHORT BIO</label><input id="profileBio" type="text" value="Shubh Verma" readonly aria-readonly="true"></div>
+  <div id="profileTeacherFields" hidden style="margin-top:12px"><label for="profileDepartment">DEPARTMENT</label><select id="profileDepartment"><option value="">Select department</option></select></div>
+  <div id="profileStudentFields" hidden style="margin-top:12px">
+    <div class="filters">
+      <div><label for="profileStudentDepartment">DEPARTMENT</label><select id="profileStudentDepartment"><option value="">Select department</option></select></div>
+      <div><label for="profileCourse">PROGRAMME / COURSE</label><select id="profileCourse"><option value="">Select programme</option></select></div>
+      <div><label for="profileClass">YEAR / CLASS</label><select id="profileClass"><option value="">Select year or class</option></select></div>
+      <div><label for="profileSemester">SEMESTER</label><select id="profileSemester"><option value="">Select semester</option></select></div>
+      <div><label for="profileDivision">DIVISION</label><select id="profileDivision"><option value="">Select division</option></select></div>
+      <div><label for="profileAcademicYear">ACADEMIC YEAR</label><select id="profileAcademicYear"><option value="">Select academic year</option></select></div>
+    </div>
+    <p class="hint">Your roll number is maintained by the institution and is not editable here.</p>
+  </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px"><button type="button" id="saveProfileBtn">Save Profile</button><button type="button" class="secondary" id="closeProfileBtn">Close</button></div>
+  <div id="profileSaveNotice" class="notice" style="margin-top:10px" aria-live="polite">Profile changes are saved to the institutional database.</div>
+</section>
+      </section>
+    </div>
+  </div>
+</section>
+<aside class="role-sidebar" id="adminSidebar" hidden aria-label="Admin navigation"><div class="role-sidebar-brand"><span class="teacher-brand-mark">S</span><div><b>Admin Workspace</b><small>Institution administration</small></div></div><nav id="adminNav" class="admin-nav" hidden aria-label="Admin modules">
+<button type="button" data-admin-tab="overview" class="active">Overview</button>
+<button type="button" data-admin-tab="programmes">Programme Management</button>
+<button type="button" data-admin-tab="hierarchy">Academic Structure</button>
+<button type="button" data-admin-tab="po">Programme Outcomes</button>
+<button type="button" data-admin-tab="users">User Management</button>
+<button type="button" data-admin-tab="documents">Document Library</button>
+</nav><div class="sidebar-bottom" id="adminLogoutSlot"></div></aside>
+<section class="step admin-panel" id="adminOverview" hidden><div class="stephead"><div class="num">A</div><div><h2>Admin Dashboard</h2><p class="hint">Institution administration workspace. Modules are separated by responsibility.</p></div></div><div class="cards" id="adminOverviewCards"></div><div id="adminMetricDefinitions" class="notice" style="margin-top:12px">Dashboard metric definitions load with the institution summary.</div><div class="notice" style="margin-top:14px">Only the single authorised Admin account can access these modules. Teacher and Student account data will be loaded when the institution roster is supplied.</div></section>
+<section class="step admin-panel" id="adminHierarchy" hidden><div class="stephead"><div class="num">2</div><div><h2>Academic Structure</h2><p class="hint">Current institution hierarchy from the PostgreSQL-backed V6 academic endpoint.</p></div></div><div id="adminHierarchyContent" class="notice">Loading academic structure…</div></section>
+<section class="step admin-panel" id="adminPoMaster" hidden><div class="stephead"><div class="num">3</div><div><h2>Common Programme Outcome Master</h2><p class="hint">Read-only institutional PO catalogue. Changes to the approved master require a separately reviewed versioning workflow.</p></div></div><div id="adminPoContent" class="notice">Loading approved Programme Outcomes…</div></section>
+<section class="step admin-panel" id="adminUsers" hidden><div class="stephead"><div class="num">6</div><div><h2>User Management</h2><p class="hint">Institution account roster and role counts. This installation permits one Admin account only.</p></div></div><div id="adminUsersContent" class="notice">Loading institution accounts…</div><div class="artifact-card" style="margin-top:14px"><h3>Import Teacher / Student roster</h3><p class="hint">Paste a JSON array. Import is atomic; any invalid row rolls back the full batch. Academic placement can be completed later from My Profile. New accounts start Pending and must be activated by Admin.</p><label for="adminRosterJson">Roster JSON</label><textarea id="adminRosterJson" rows="9" style="width:100%;font-family:monospace" placeholder='[{"login_id":"T-001","full_name":"Teacher Name","role":"Teacher"},{"login_id":"S-001","full_name":"Student Name","role":"Student","roll_no":"R-001"}]'></textarea><button type="button" id="adminRosterImportBtn" style="margin-top:9px">Validate and import roster</button><div id="adminRosterResult" class="notice" style="margin-top:10px" aria-live="polite">No roster imported. Accounts will remain Pending until Admin activation. Initial passwords are displayed once after a successful import.</div></div>
+</section>
+<section class="step admin-panel" id="adminDocuments" hidden><div class="stephead"><div class="num">4</div><div><h2>Document Library</h2><p class="hint">Institutional source documents and AI Academic Notebook store.</p></div></div><div id="adminDocumentsContent" class="notice">Loading institution document register…</div><h3 style="margin-top:18px">AI Academic Notebook Store</h3><p class="hint">All institution notebooks, versions and publication states. Student access is limited to Published notebooks.</p><div id="adminNotebookStoreContent" class="notice">Loading Academic Notebook store…</div></section>
+<aside class="role-sidebar" id="studentSidebar" hidden aria-label="Student navigation"><div class="role-sidebar-brand"><span class="teacher-brand-mark">S</span><div><b>Student Workspace</b><small>Published learning resources</small></div></div><nav class="role-sidebar-menu"><button type="button" data-student-nav="dashboard" class="active">▦ &nbsp; Dashboard</button><button type="button" data-student-nav="library">▤ &nbsp; AI Notebook Library</button><button type="button" data-student-nav="profile">◉ &nbsp; User Profile</button></nav><div class="sidebar-bottom" id="studentLogoutSlot"></div></aside>
+<section class="step" id="studentDashboard" hidden style="margin-top:17px">
+  <div class="stephead"><div class="num">S</div><div><h2>Student Dashboard</h2><p class="hint">Your institution-wide learning space. Browse resources that have been published for students.</p></div></div>
+  <div class="cards" id="studentDashboardMetrics"></div>
+  <div id="studentDashboardNotice" class="notice" style="margin-top:13px" aria-live="polite">Loading published learning resources…</div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button type="button" id="studentOpenLibraryBtn">Open published learning library</button><button type="button" class="secondary" id="studentRefreshBtn">Refresh learning overview</button></div>
+  <p class="hint" style="margin-top:12px">Only published learning content is displayed here. Drafts, review items and staff-only records are not visible to Students.</p>
+</section>
+<section class="step" id="studentPublishedCatalogue" hidden style="margin-top:17px">
+  <div class="stephead"><div class="num">📚</div><div><h2>Published AI Academic Notebook Library</h2><p class="hint">Select a course, search for a subject and open its notebook if it has been published.</p></div></div>
+  <div class="filters">
+    <div><label for="studentNotebookCourse">SELECT COURSE</label><select id="studentNotebookCourse"><option value="">Loading academic courses…</option></select></div>
+    <div><label for="studentNotebookSubject">SELECT COURSE SUBJECT</label><select id="studentNotebookSubject" disabled><option value="">Select a course first</option></select></div>
+    <div><label for="studentNotebookSearch">SEARCH SUBJECT</label><input id="studentNotebookSearch" type="search" placeholder="Filter subjects by name"></div>
+  </div>
+  <div id="publishedCatalogueNotice" class="notice" style="margin-top:13px" aria-live="polite">Select a course and subject to find its published notebook.</div>
+  <div class="unitgrid" id="publishedCatalogueItems" style="margin-top:16px"></div>
+</section>
+<section class="panel" id="courseSelectorPanel" style="margin-top:17px">
+<h2>Select Your Course</h2><p class="hint">Follow the academic structure from the supplied Learning Path V6.1 HTML.</p>
+<div class="filters">
+<div><label for="educationLevel">EDUCATION LEVEL</label><select id="educationLevel"><option value="">Select education level</option><option>Pre-Primary</option><option>Primary</option><option>Upper Primary</option><option>Secondary</option><option>Higher Secondary</option><option value="UG">UG</option><option value="PG">PG</option></select></div>
+<div id="academicYearField" hidden><label for="academicYearSelect">ACADEMIC YEAR</label><select id="academicYearSelect"><option value="">Select academic year</option></select></div>
+<div id="standardField" hidden><label for="standard">STANDARD</label><select id="standard"><option value="">Select standard</option></select></div>
+<div id="streamField" hidden><label for="stream">FACULTY / STREAM</label><select id="stream"><option value="">Select faculty / stream</option></select></div>
+<div id="programmeField" hidden><label for="department">PROGRAMME</label><select id="department"><option value="">Select programme</option></select></div>
+<div id="yearField" hidden><label for="programmeYear">YEAR</label><select id="programmeYear"><option value="">Select year</option></select></div>
+<div id="semesterField" hidden><label for="sem">SEMESTER</label><select id="sem"><option value="">Select semester</option></select></div>
+<div id="subjectField" hidden><label for="subject">SUBJECT</label><select id="subject"><option value="">Select subject</option></select></div>
+</div>
+<div class="notice" id="academicPathPreview" style="margin-top:13px">Select the education level to begin.</div>
+<div class="notice" id="academicCatalogueNotice" style="margin-top:10px">Academic catalogue will load after secure sign-in.</div>
+</section>
+<section class="step" id="adminProgrammeManagement" hidden>
+<div class="stephead"><div class="num">A</div><div><h2>Admin Programme Management</h2><p class="hint">Create UG and PG programmes under the selected faculty / stream. No sample programme records are preloaded.</p></div></div>
+<form id="programmeCreateForm" class="filters">
+<div><label for="programmeLevel">EDUCATION LEVEL</label><select id="programmeLevel"><option value="UG">UG</option><option value="PG">PG</option></select></div>
+<div><label for="programmeStream">FACULTY / STREAM</label><select id="programmeStream" required></select></div>
+<div><label for="programmeName">PROGRAMME NAME</label><input id="programmeName" maxlength="160" required placeholder="Enter official programme name"></div>
+<div><label for="programmeCode">PROGRAMME CODE (OPTIONAL)</label><input id="programmeCode" maxlength="60" placeholder="Enter official code"></div>
+<div style="align-self:end"><button type="submit">Create Programme</button></div>
+</form>
+<div class="notice" id="programmeAdminNotice" style="margin-top:12px">Loading current programme catalogue…</div>
+<div class="unitgrid" id="programmeAdminList" style="margin-top:14px"></div>
+<hr style="margin:18px 0;border-color:var(--line)">
+<h3>Classify Existing Academic Offerings</h3>
+<p class="hint">Choose the correct academic path for an existing active subject offering. This links the offering to the V6 hierarchy; it does not edit the original academic master records.</p>
+<form id="offeringClassificationForm" class="filters">
+<div><label for="classificationOffering">ACTIVE OFFERING</label><select id="classificationOffering" required></select></div>
+<div><label for="classificationParent">ACADEMIC PATH</label><select id="classificationParent" required></select></div>
+<div style="align-self:end"><button type="submit">Save Classification</button></div>
+</form>
+<div class="notice" id="classificationNotice" style="margin-top:12px">Loading unclassified offerings…</div>
+</section>
+<section class="step" id="coPoMapping"><div class="stephead"><div class="num">1</div><div><h2>CO–PO Mapping</h2><p class="hint">See how each Course Outcome connects to Programme Outcomes.</p></div></div>
+<p class="hint"><b>CO</b> = Course Outcome • <b>PO</b> = Programme Outcome</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Course Outcomes</th><th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th></tr></thead><tbody id="mapping"></tbody></table></div>
+<p class="hint" style="margin-top:10px">Mapping values must come from the approved course document; sample cells below are placeholders.</p></section>
+<section class="step" id="studyMaterial" hidden>
+<div class="stephead"><div class="num">2</div><div><h2>Study Material</h2><p class="hint">Select a syllabus and upload PPT, Word, Excel, PDF or image files.</p></div></div>
+
+<div class="notice" id="materialAcademicPath" style="margin-bottom:13px">Complete the course selection above. Uploaded files will be associated with that academic path.</div>
+<div class="filters">
+  <div>
+    <label for="materialFile">CHOOSE STUDY MATERIAL</label>
+    <input id="materialFile" type="file"
+      accept=".ppt,.pptx,.doc,.docx,.xls,.xlsx,.pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+  </div>
+</div>
+
+<div class="notice" style="margin-top:13px">
+  <b>Supported files:</b> PPT / PPTX, DOC / DOCX, XLS / XLSX, PDF and images (JPG, PNG, GIF, WEBP, BMP).
+  Files are stored on the portal server and shared across signed-in users for the selected academic path. Maximum file size: 25 MB.
+</div>
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+  <button type="button" id="uploadMaterialBtn">Upload Study Material</button>
+  <button type="button" class="secondary" id="refreshMaterialsBtn">Refresh List</button>
+</div>
+<div style="margin-top:18px">
+  <h2 style="font-size:17px">Uploaded Study Materials</h2>
+  <p class="hint" id="materialListCaption">Files for the selected syllabus will appear here.</p>
+  <div class="unitgrid" id="materials"></div>
+  <div id="aiLearningOutput" class="unitgrid" style="margin-top:16px"></div>
+</div>
+</section>
+<section class="step" id="practiceAssessment"><div class="stephead"><div class="num">3</div><div><h2>Practice & Assessment</h2><p class="hint">All practice activities should be based on the selected syllabus and study material.</p></div></div>
+<div class="tabs"><button class="active" onclick="showPractice('quiz',this)">Quiz</button><button class="secondary" onclick="showPractice('qb',this)">Question Bank</button><button class="secondary" onclick="showPractice('mcq',this)">MCQs</button></div>
+<div id="practice"></div></section>
+
+
+<div class="notice" style="margin-top:17px"><b>Important:</b> Learning content shown to students is published only after the teacher review workflow. AI-generated learning paths are study suggestions and must be checked against the official syllabus. CO–PO mapping is displayed only when approved data is available.</div>
+
+<dialog class="upload-dialog" id="materialConfirmDialog">
+  <h3>Confirm File Upload</h3>
+  <p>DO YOU WANT TO UPLOAD THIS FILE?</p>
+  <p><b>File:</b> <span id="confirmFileName"></span><br>
+  <b>Academic location:</b> <span id="confirmClassName"></span></p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" onclick="confirmMaterialUpload(false)">NO</button>
+    <button type="button" onclick="confirmMaterialUpload(true)">YES</button>
+  </div>
+</dialog>
+</main><footer id="portalFooter" hidden>Smart Academic Portal • Learning Path Demo</footer>
+<script>
+let activePractice='quiz';
+const EDU=['Pre-Primary','Primary','Upper Primary','Secondary','Higher Secondary','UG','PG'];
+const STANDARDS={'Pre-Primary':['Nursery','Jr. KG','Sr. KG'],'Primary':['Std. 1','Std. 2','Std. 3','Std. 4','Std. 5'],'Upper Primary':['Std. 6','Std. 7','Std. 8'],'Secondary':['Std. 9','Std. 10'],'Higher Secondary':['Std. 11','Std. 12']};
+const COLLEGE_YEARS={UG:['FY','SY','TY'],PG:['FY','SY']};
+const YEAR_LABELS={FY:'First Year (FY)',SY:'Second Year (SY)',TY:'Third Year (TY)'};
+const SEMESTERS={FY:['I','II'],SY:['III','IV'],TY:['V','VI']};
+const SCHOOL_STREAMS=['Science','Commerce'];
+const HIGHER_SECONDARY_STREAMS=['Science','Commerce'];
+const HIGHER_EDUCATION_STREAMS=['Science','Commerce','Arts'];
+const educationLevel=document.getElementById('educationLevel');
+const academicYearSelect=document.getElementById('academicYearSelect');
+const standard=document.getElementById('standard');
+const stream=document.getElementById('stream');
+const department=document.getElementById('department');
+const programmeYear=document.getElementById('programmeYear');
+const semester=document.getElementById('sem');
+const subject=document.getElementById('subject');
+let selectedAcademicPath='';
+let academicCatalogue={levels:[],offerings:[]};
+let csrfToken=null,pendingIdentity=null,currentUserId=null,sharedOfferings=[],publishedCatalogueItems=[];
+const AUTH_API='/api/v1/auth';
+function setOptions(el,items,placeholder){const old=el.value;el.innerHTML='<option value="">'+escapeMaterialText(placeholder)+'</option>'+items.map(x=>{const v=Array.isArray(x)?x[0]:x;const t=Array.isArray(x)?x[1]:x;return '<option value="'+escapeMaterialText(v)+'">'+escapeMaterialText(t)+'</option>';}).join('');if(items.some(x=>(Array.isArray(x)?x[0]:x)===old))el.value=old;}
+function showField(id,yes){document.getElementById(id).hidden=!yes;}
+function isCollege(l){return l==='UG'||l==='PG';}
+function hasStream(l){return EDU.indexOf(l)>=3;}
+function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function levelNode(l){return (academicCatalogue.levels||[]).find(x=>x.name===l||x.code===l)||null;}
+function streamNode(l,s){return (levelNode(l)?.children||[]).find(x=>x.kind==='stream'&&norm(x.name)===norm(s))||null;}
+function programmeOptions(l,s){const root=levelNode(l);const parent=streamNode(l,s);const list=parent?.children||(root?.children||[]);return list.filter(x=>x.kind==='programme'&&x.active!==false);}
+function currentPathParts(){const l=educationLevel.value;if(!l)return [];const a=[l];/* Academic year is assigned internally; it is not a user-facing path step. */if(STANDARDS[l]&&standard.value)a.push(standard.value);if(hasStream(l)&&stream.value)a.push(stream.value);if(isCollege(l)){if(department.value)a.push(department.value);if(programmeYear.value)a.push(YEAR_LABELS[programmeYear.value]||programmeYear.value);if(semester.value)a.push('Semester '+semester.value);}if(subject.value){const o=(academicCatalogue.offerings||[]).find(x=>x.course_subject_id===subject.value);if(o?.subject?.name)a.push(o.subject.name);}return a;}
+function isAcademicPathComplete(){const l=educationLevel.value;if(!EDU.includes(l))return false;if(STANDARDS[l]&&!standard.value)return false;if(hasStream(l)&&!stream.value)return false;if(isCollege(l)&&(!department.value||!programmeYear.value||!semester.value))return false;return !!subject.value;}
+function standardMatches(o,s){const a=norm(o.year?.name),b=norm(s);const map={std1:['standard1','class1'],std2:['standard2','class2'],std3:['standard3','class3'],std4:['standard4','class4'],std5:['standard5','class5'],std6:['standard6','class6'],std7:['standard7','class7'],std8:['standard8','class8'],std9:['standard9','class9'],std10:['standard10','class10'],std11:['standard11','class11'],std12:['standard12','class12'],nursery:['nursery'],jrkg:['jrkg','juniorkg'],srkg:['srkg','seniorkg']};return a===b||(map[b]||[]).includes(a);}
+function matchingOfferings(){const l=educationLevel.value;const code=l==='Pre-Primary'?'PRE_PRIMARY':l==='Upper Primary'?'UPPER_PRIMARY':l==='Higher Secondary'?'HIGHER_SECONDARY':l.toUpperCase();return (academicCatalogue.offerings||[]).filter(o=>{if(o.level_code&&o.level_code!==code)return false;if(academicYearSelect.value&&o.academic_year?.name!==academicYearSelect.value)return false;if(isCollege(l)){if(norm(o.programme?.name)!==norm(department.value))return false;if(norm(o.year?.name)!==norm(programmeYear.value)&&norm(o.year?.name)!==norm(YEAR_LABELS[programmeYear.value]))return false;const semesterNumber=({I:'1',II:'2',III:'3',IV:'4',V:'5',VI:'6'})[semester.value];if(norm(o.semester?.name)!==norm(semester.value)&&norm(o.semester?.name)!==norm('Semester '+semester.value)&&(!semesterNumber||norm(o.semester?.name)!==norm('Semester '+semesterNumber)))return false;}else{if(!standardMatches(o,standard.value))return false;if(hasStream(l)&&norm(o.department?.name)!==norm(stream.value))return false;}return true;});}
+function updateAcademicPath(){const l=educationLevel.value,school=!!STANDARDS[l],college=isCollege(l),needStream=hasStream(l);showField('academicYearField',false);showField('standardField',school);showField('streamField',needStream);showField('programmeField',college&&!!stream.value);showField('yearField',college&&!!stream.value&&!!department.value);showField('semesterField',college&&!!stream.value&&!!department.value&&!!programmeYear.value);if(school)setOptions(standard,STANDARDS[l],'Select standard');else setOptions(standard,[],'Select standard');if(needStream){const nodes=(levelNode(l)?.children||[]).filter(x=>x.kind==='stream').map(x=>x.name);const fallback=college?HIGHER_EDUCATION_STREAMS:(l==='Higher Secondary'?HIGHER_SECONDARY_STREAMS:SCHOOL_STREAMS);setOptions(stream,nodes.length?nodes:fallback,'Select faculty / stream');}else setOptions(stream,[],'Select faculty / stream');setOptions(department,college?programmeOptions(l,stream.value).map(x=>x.name):[],'Select programme');setOptions(programmeYear,college?COLLEGE_YEARS[l].map(x=>[x,YEAR_LABELS[x]]):[],'Select year');setOptions(semester,college&&programmeYear.value?(SEMESTERS[programmeYear.value]||[]):[],'Select semester');const ready=!!l&&!!academicYearSelect.value&&(!school||!!standard.value)&&(!needStream||!!stream.value)&&(!college||!!(department.value&&programmeYear.value&&semester.value));showField('subjectField',ready);const rows=ready?matchingOfferings():[];setOptions(subject,rows.map(o=>[o.course_subject_id,(o.subject?.name||'Unnamed subject')+(o.offering_status==='Draft'?' — Draft':'')]),'Select subject');selectedAcademicPath=isAcademicPathComplete()?currentPathParts().join(' / '):'';document.getElementById('academicPathPreview').textContent=selectedAcademicPath?'Selected course: '+selectedAcademicPath:'Continue selecting the required academic details. Subject choices appear after the preceding selections are complete.';document.getElementById('academicCatalogueNotice').textContent=(academicCatalogue.offerings||[]).length+' academic offering(s) available to this account. Draft offerings are visible to Admin for review; Teachers and Students see Active offerings only. '+(rows.length?'Matching subjects: '+rows.length+'.':'');render();}
+async function loadAcademicCatalogue(){const note=document.getElementById('academicCatalogueNotice');note.textContent='Loading academic catalogue…';try{const r=await fetch('/api/v1/academic/hierarchy',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)await apiError(r);academicCatalogue=await r.json();const years=[...new Set((academicCatalogue.offerings||[]).map(x=>x.academic_year?.name).filter(Boolean))].sort();setOptions(academicYearSelect,years,'Select academic year');if(years.length)academicYearSelect.value=years[years.length-1];updateAcademicPath();if(sessionStorage.getItem('siaPortalRole')==='admin'){renderProgrammeAdmin();renderOfferingClassification();renderAdminOverview();}}catch(e){academicCatalogue={levels:[],offerings:[]};note.textContent=e.message||'Unable to load academic catalogue. The reviewed hierarchy schema may not yet be installed.';}}
+function resetAcademicAfter(k){if(k==='level'){standard.value='';stream.value='';department.value='';programmeYear.value='';semester.value='';subject.value='';}if(k==='year')subject.value='';if(k==='standard'){stream.value='';subject.value='';}if(k==='stream'){department.value='';programmeYear.value='';semester.value='';subject.value='';}if(k==='programme'){programmeYear.value='';semester.value='';subject.value='';}if(k==='studyyear'){semester.value='';subject.value='';}if(k==='semester')subject.value='';updateAcademicPath();}
+educationLevel.addEventListener('change',()=>resetAcademicAfter('level'));
+academicYearSelect.addEventListener('change',()=>resetAcademicAfter('year'));
+standard.addEventListener('change',()=>resetAcademicAfter('standard'));
+stream.addEventListener('change',()=>resetAcademicAfter('stream'));
+department.addEventListener('change',()=>resetAcademicAfter('programme'));
+programmeYear.addEventListener('change',()=>resetAcademicAfter('studyyear'));
+semester.addEventListener('change',()=>resetAcademicAfter('semester'));
+subject.addEventListener('change',()=>{selectedAcademicPath=isAcademicPathComplete()?currentPathParts().join(' / '):'';document.getElementById('academicPathPreview').textContent=selectedAcademicPath?'Selected course: '+selectedAcademicPath:'Select a subject to complete the academic path.';render();});
+const programmeLevel=document.getElementById('programmeLevel'),programmeStream=document.getElementById('programmeStream');
+function updateAdminStreamOptions(){const existing=(levelNode(programmeLevel.value)?.children||[]).filter(x=>x.kind==='stream').map(x=>x.name);const list=[...new Set([...HIGHER_EDUCATION_STREAMS,...existing])];setOptions(programmeStream,list,'Select faculty / stream');}
+programmeLevel.addEventListener('change',updateAdminStreamOptions);
+document.getElementById('programmeCreateForm').addEventListener('submit',async e=>{e.preventDefault();if(sessionStorage.getItem('siaPortalRole')!=='admin')return;const button=e.currentTarget.querySelector('button');button.disabled=true;try{const r=await fetch('/api/v1/academic/programmes',{method:'POST',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({level_code:programmeLevel.value,stream:programmeStream.value,programme_name:document.getElementById('programmeName').value.trim(),programme_code:document.getElementById('programmeCode').value.trim()||null})});if(!r.ok)await apiError(r);const data=await r.json();document.getElementById('programmeName').value='';document.getElementById('programmeCode').value='';document.getElementById('programmeAdminNotice').textContent='Created '+data.programme_name+' under '+data.level_code+' / '+data.stream+'.';await loadAcademicCatalogue();}catch(err){document.getElementById('programmeAdminNotice').textContent=err.message||'Programme creation failed.';}finally{button.disabled=false;}});
+function renderProgrammeAdmin(){if(sessionStorage.getItem('siaPortalRole')!=='admin')return;updateAdminStreamOptions();const items=[];(academicCatalogue.levels||[]).filter(l=>l.code==='UG'||l.code==='PG').forEach(l=>(l.children||[]).filter(s=>s.kind==='stream').forEach(s=>(s.children||[]).filter(p=>p.kind==='programme').forEach(p=>items.push({level:l.code,stream:s.name,name:p.name,code:p.code}))));document.getElementById('programmeAdminList').innerHTML=items.length?items.map(p=>'<article class="unit"><b>'+escapeMaterialText(p.name)+'</b><p>'+escapeMaterialText(p.level)+' • '+escapeMaterialText(p.stream)+'</p><small>'+escapeMaterialText(p.code)+'</small></article>').join(''):'<div class="notice">No UG or PG programmes have been created yet. Add the approved programme list here when ready.</div>';document.getElementById('programmeAdminNotice').textContent=items.length+' programme(s) registered.';}
+function renderOfferingClassification(){
+ const pending=(academicCatalogue.offerings||[]).filter(o=>o.classification_status!=='classified');
+ const parents=[];
+ function walk(nodes,levelCode){(nodes||[]).forEach(n=>{const valid=(['UG','PG'].includes(levelCode)&&n.kind==='programme')||(['SECONDARY','HIGHER_SECONDARY'].includes(levelCode)&&n.kind==='stream')||(['PRE_PRIMARY','PRIMARY','UPPER_PRIMARY'].includes(levelCode)&&n.kind==='standard');if(valid)parents.push({id:n.id,label:levelCode+' / '+n.name});walk(n.children,levelCode);});}
+ (academicCatalogue.levels||[]).forEach(l=>walk(l.children,l.code));
+ setOptions(document.getElementById('classificationOffering'),pending.map(o=>[o.course_subject_id,sharedOfferingLabel(o)]),'Select active offering');
+ setOptions(document.getElementById('classificationParent'),parents.map(p=>[p.id,p.label]),'Select correct academic path');
+ const note=document.getElementById('classificationNotice');
+ note.textContent=pending.length+' offering(s) need classification. '+parents.length+' valid academic path node(s) available.';
+}
+document.getElementById('offeringClassificationForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(sessionStorage.getItem('siaPortalRole')!=='admin')return;
+ const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;
+ try{
+  const offeringId=document.getElementById('classificationOffering').value;
+  const parentId=document.getElementById('classificationParent').value;
+  const r=await fetch('/api/v1/academic/offerings/'+encodeURIComponent(offeringId)+'/classification',{method:'POST',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({parent_node_id:parentId})});
+  if(!r.ok)await apiError(r);const result=await r.json();
+  document.getElementById('classificationNotice').textContent='Classified '+result.subject+' under '+result.academic_path_parent+'.';
+  await loadAcademicCatalogue();
+ }catch(err){document.getElementById('classificationNotice').textContent=err.message||'Classification failed.';}
+ finally{button.disabled=false;}
+});
+function showPractice(type,btn,change=true){
+  activePractice=type;
+  if(change){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.remove('active');b.classList.add('secondary')});if(btn){btn.classList.add('active');btn.classList.remove('secondary');}}
+  let content='';
+  if(type==='quiz') content='<div class="card"><b>Unit-wise Quiz</b><p class="hint">Gemini-generated quizzes based on the selected academic syllabus. Teachers review and publish; students attempt published quizzes.</p><label for="quizQuestionCount">Questions (maximum 10)</label><select id="quizQuestionCount">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+(i===9?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select><label for="quizDifficulty">Difficulty</label><select id="quizDifficulty"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select><div id="quizContent"></div></div>';
+  if(type==='qb') content='<div class="card"><b>Question Bank</b><p>Short-answer, long-answer and application questions will be added in a later module.</p></div>';
+  if(type==='mcq') content='<div class="card"><b>Multiple Choice Questions</b><p class="hint">Generate MCQ-only sets from an uploaded syllabus. Each set contains up to 10 questions.</p><label for="quizQuestionCount">Questions (maximum 10)</label><select id="quizQuestionCount">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+(i===9?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select><label for="quizDifficulty">Difficulty</label><select id="quizDifficulty"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select><div id="quizContent"></div></div>';
+  document.getElementById('practice').innerHTML=content;
+  if(type==='quiz'||type==='mcq') renderQuizList(type==='mcq'?'mcq':'all');
+}
+async function renderQuizList(mode='all'){
+  const host=document.getElementById('quizContent');if(!host)return;
+  if(!isAcademicPathComplete()){host.innerHTML='<div class="notice">Select the complete academic path through Subject to view quizzes.</div>';return;}
+  host.innerHTML='<div class="notice">Loading quizzes...</div>';
+  try{const response=await fetch('/api/quizzes?academic_path='+encodeURIComponent(currentAcademicPathKey())+'&mode='+mode,{headers:portalHeaders()});if(!response.ok)await apiError(response);const quizzes=await response.json();
+    if(!quizzes.length){host.innerHTML='<div class="notice">No '+(mode==='mcq'?'published MCQ sets':'quizzes')+' are available for this academic path yet. Teachers can generate a quiz from an uploaded PDF, DOCX or XLSX file above.</div>';return;}
+    const teacher=sessionStorage.getItem('siaPortalRole')==='teacher';
+    host.innerHTML=quizzes.map(q=>'<div class="question"><b>'+escapeMaterialText(q.title)+'</b><p class="hint">'+escapeMaterialText(q.question_count)+' questions • '+escapeMaterialText(q.difficulty)+' • '+(q.mode==='mcq'?'MCQ only':'Mixed quiz')+'</p>'+(teacher?'<span class="tag">'+(q.is_published?'Published':'Draft — not visible to students')+'</span>':'')+(teacher?'<button type="button" data-preview-quiz="'+escapeMaterialText(q.id)+'">Review quiz</button>':'<button type="button" data-start-quiz="'+escapeMaterialText(q.id)+'">Start quiz</button>')+(teacher&&!q.is_published?'<button type="button" class="secondary" data-publish-quiz="'+escapeMaterialText(q.id)+'">Publish for students</button>':'')+'</div>').join('');
+  }catch(error){host.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Unable to load quizzes.')+'</div>';}
+}
+async function generateQuiz(materialId,mode,button){
+  if(sessionStorage.getItem('siaPortalRole')!=='teacher')return;
+  const targetTab=document.querySelector('.tabs button:nth-child('+(mode==='mcq'?3:1)+')');showPractice(mode==='mcq'?'mcq':'quiz',targetTab,true);
+  const host=document.getElementById('quizContent');if(!host)return;host.innerHTML='<div class="notice">Gemini is reading the uploaded syllabus and generating up to 10 questions. Please wait...</div>';
+  if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Generating...';}
+  try{const response=await fetch('/api/study-materials/'+Number(materialId)+'/generate-quiz',{method:'POST',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({count:Number(document.getElementById('quizQuestionCount')?.value||10),mode,difficulty:document.getElementById('quizDifficulty')?.value||'intermediate'})});if(!response.ok)await apiError(response);renderQuizPreview(await response.json());}
+  catch(error){host.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Quiz generation failed.')+'</div>';}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'Generate Quiz';delete button.dataset.oldText;}}
+}
+function renderQuizPreview(quiz){
+  const host=document.getElementById('quizContent');if(!host)return;
+  host.innerHTML='<div class="notice">Generated by '+escapeMaterialText(quiz.provider||'Gemini')+' • '+quiz.questions.length+' questions • Draft review required before students can access it.</div><h3>'+escapeMaterialText(quiz.title)+'</h3>'+quiz.questions.map((q,i)=>'<div class="question"><b>Q'+(i+1)+'. '+escapeMaterialText(q.question)+'</b><ol type="A">'+q.options.map((o,j)=>'<li>'+escapeMaterialText(o)+(j===q.answer_index?' <span class="tag">Answer</span>':'')+'</li>').join('')+'</ol><p class="hint">Explanation: '+escapeMaterialText(q.explanation)+'</p></div>').join('')+'<button type="button" id="publishCurrentQuiz">Publish quiz for students</button> <button type="button" class="secondary" id="backToQuizList">Back to quiz list</button>';
+  document.getElementById('publishCurrentQuiz').addEventListener('click',()=>publishQuiz(Number(quiz.id)));document.getElementById('backToQuizList').addEventListener('click',()=>renderQuizList(quiz.mode==='mcq'?'mcq':'all'));
+}
+async function publishQuiz(id){try{const response=await fetch('/api/quizzes/'+Number(id)+'/publish',{method:'POST',headers:portalHeaders()});if(!response.ok)await apiError(response);alert('Quiz published. Students can now attempt it from the Quiz section.');renderQuizList(activePractice==='mcq'?'mcq':'all');}catch(error){alert(error.message||'Unable to publish quiz.');}}
+async function startQuiz(id){
+  const host=document.getElementById('quizContent');if(!host)return;host.innerHTML='<div class="notice">Loading quiz...</div>';
+  try{const response=await fetch('/api/quizzes/'+Number(id),{headers:portalHeaders()});if(!response.ok)await apiError(response);const quiz=await response.json();
+    host.innerHTML='<h3>'+escapeMaterialText(quiz.title)+'</h3><form id="studentQuizForm">'+quiz.questions.map((q,i)=>'<div class="question"><b>Q'+(i+1)+'. '+escapeMaterialText(q.question)+'</b><div>'+q.options.map((o,j)=>'<label style="display:flex;gap:9px;align-items:flex-start;padding:8px 0"><input required type="radio" name="'+escapeMaterialText(q.id)+'" value="'+j+'" style="width:auto;margin-top:4px"> <span>'+escapeMaterialText(o)+'</span></label>').join('')+'</div></div>').join('')+'<button type="submit">Submit answers</button></form><button type="button" class="secondary" id="cancelQuiz">Back to quizzes</button>';
+    document.getElementById('studentQuizForm').addEventListener('submit',event=>submitQuiz(event,id,quiz.questions));document.getElementById('cancelQuiz').addEventListener('click',()=>renderQuizList(activePractice==='mcq'?'mcq':'all'));
+  }catch(error){host.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Unable to open quiz.')+'</div>';}
+}
+async function submitQuiz(event,id,questions){
+  event.preventDefault();const answers={};for(const q of questions){const group=event.currentTarget.elements.namedItem(String(q.id));const selectedValue=group&&group.value;if(selectedValue!==undefined&&selectedValue!==null&&selectedValue!=='')answers[q.id]=Number(selectedValue);}const host=document.getElementById('quizContent');
+  try{const response=await fetch('/api/quizzes/'+Number(id)+'/submit',{method:'POST',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({answers})});if(!response.ok)await apiError(response);const result=await response.json();
+    host.innerHTML='<div class="card"><h3>Quiz Result</h3><p><b>Score: '+result.score+' / '+result.total+'</b> ('+result.percentage+'%)</p>'+result.results.map((r,i)=>'<div class="question"><b>Q'+(i+1)+' — '+(r.correct?'Correct':'Review this answer')+'</b><p>Correct answer: '+escapeMaterialText(r.correct_answer)+'</p><p class="hint">'+escapeMaterialText(r.explanation)+'</p></div>').join('')+'<button type="button" id="returnQuizList">Back to quizzes</button></div>';
+    document.getElementById('returnQuizList').addEventListener('click',()=>renderQuizList(activePractice==='mcq'?'mcq':'all'));
+  }catch(error){host.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Unable to submit quiz.')+'</div>';}
+}
+function render(){
+  const path=currentPathParts();
+  const ready=isAcademicPathComplete();
+  document.getElementById('mapping').innerHTML=['CO1','CO2','CO3','CO4'].map((x,i)=>'<tr><td><b>'+x+'</b><br><span class="hint">Outcome statement to be added from approved syllabus</span></td>'+[0,1,2,3,4].map(j=>'<td>'+((i+j)%3===0?'—':'TBD')+'</td>').join('')+'</tr>').join('');
+  showPractice(activePractice,document.querySelector('.tabs button.active'),false);
+}
+
+/* CENTRAL STUDY MATERIAL API */
+const materialInput = document.getElementById('materialFile');
+const materialList = document.getElementById('materials');
+const allowedExtensions = ['ppt','pptx','doc','docx','xls','xlsx','pdf','jpg','jpeg','png','gif','webp','bmp'];
+let pendingMaterialFile = null;
+
+function portalHeaders(extra={}){
+  // The HttpOnly session cookie authenticates requests; the CSRF token protects state changes.
+  const headers={...extra};
+  if(csrfToken) headers['X-CSRF-Token']=csrfToken;
+  return headers;
+}
+function formatMaterialSize(bytes){
+  if(bytes<1024) return bytes+' B';
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+' KB';
+  return (bytes/(1024*1024)).toFixed(2)+' MB';
+}
+function escapeMaterialText(value){
+  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function currentAcademicPathKey(){
+  if(!isAcademicPathComplete()) throw new Error('Complete the academic path through Subject first.');
+  const parts=currentPathParts();
+  /* Keep the automatically assigned session in API keys for compatibility with saved material paths; it is not shown as a selector. */
+  if(academicYearSelect.value)parts.splice(1,0,academicYearSelect.value);
+  return JSON.stringify(parts);
+}
+async function apiError(response){
+  let message='Request failed.';
+  try{const body=await response.json();message=body.detail||message;}catch(_){}
+  throw new Error(message);
+}
+
+/* ROLE-SCOPED SHARED ACADEMIC FILES */
+const sharedOfferingSelect=document.getElementById('sharedOfferingSelect');
+const sharedMaterialFile=document.getElementById('sharedMaterialFile');
+const sharedMaterialsList=document.getElementById('sharedMaterialsList');
+function selectedSharedOffering(){return sharedOfferings.find(item=>item.course_subject_id===sharedOfferingSelect.value)||null;}
+function sharedOfferingLabel(item){const school=['PRE_PRIMARY','PRIMARY','UPPER_PRIMARY','SECONDARY','HIGHER_SECONDARY'].includes(item.level_code);const bits=[item.programme?.name,school?null:item.year?.name,(item.semester?.name&&item.semester.name!=='Not Applicable')?item.semester.name:null,item.subject?.name].filter(Boolean);return (item.department?.name?item.department.name+' • ':'')+bits.join(' / ')+(item.offering_status==='Draft'?' • [Draft]':'');}
+function renderLearningContentHtml(content){
+  const data=content&&typeof content==='object'?content:{};
+  const units=Array.isArray(data.units)?data.units:[];
+  const plans=Array.isArray(data.study_plan)?data.study_plan:[];
+  let html='';
+  if(data.overall_advice)html+='<p>'+escapeMaterialText(data.overall_advice)+'</p>';
+  if(units.length)html+='<h3>Learning units</h3>'+units.map(unit=>'<div class="question"><b>Unit '+escapeMaterialText(String(unit.unit_no??''))+': '+escapeMaterialText(unit.title||'Untitled unit')+'</b>'+
+    ((unit.topics||[]).length?'<p class="hint">'+(unit.topics||[]).map(escapeMaterialText).join(' • ')+'</p>':'')+
+    ((unit.learning_objectives||[]).length?'<b>Learning objectives</b><ul>'+(unit.learning_objectives||[]).map(x=>'<li>'+escapeMaterialText(x)+'</li>').join('')+'</ul>':'')+
+    (unit.estimated_hours!=null?'<span class="file-meta">Estimated study time: '+escapeMaterialText(String(unit.estimated_hours))+' hours</span>':'')+'</div>').join('');
+  if(plans.length)html+='<h3>Suggested study plan</h3>'+plans.map(week=>'<div class="question"><b>Week '+escapeMaterialText(String(week.week??''))+': '+escapeMaterialText(week.focus||'')+'</b><ul>'+(week.activities||[]).map(x=>'<li>'+escapeMaterialText(x)+'</li>').join('')+'</ul><p>'+escapeMaterialText(week.revision_task||'')+'</p></div>').join('');
+  if(!html)html='<p class="hint">The saved learning content is available, but it does not contain the expected unit or study-plan fields.</p>';
+  return html;
+}
+function renderPublishedCatalogue(){
+  const host=document.getElementById('publishedCatalogueItems');
+  const query=String(document.getElementById('publishedCatalogueSearch')?.value||'').trim().toLowerCase();
+  const rows=publishedCatalogueItems.filter(item=>{
+    const hay=[item.department,item.programme,item.year,item.semester,item.subject,item.academic_year,(item.academic_path||[]).join(' '),JSON.stringify(item.content||{})].join(' ').toLowerCase();
+    return !query||hay.includes(query);
+  });
+  const notice=document.getElementById('publishedCatalogueNotice');
+  notice.textContent=rows.length+' published learning item(s)'+(query?' match your search.':' available across the institution.');
+  updateStudentDashboardSummary();
+  if(!rows.length){host.innerHTML='<div class="notice">No published learning material matches this search. Try another subject or topic.</div>';return;}
+  host.innerHTML=rows.map(item=>'<article class="unit"><span class="tag">'+escapeMaterialText(item.academic_path?.join(' / ')||item.department||'Academic subject')+'</span>'+
+    '<h3 style="margin:10px 0 5px">'+escapeMaterialText(item.subject||'Subject')+'</h3>'+
+    '<p class="hint">'+escapeMaterialText([item.programme,item.year,item.semester,item.academic_year].filter(Boolean).join(' • '))+'</p>'+
+    '<details><summary style="cursor:pointer;font-weight:700;color:#123b5d">Open published learning material</summary>'+
+    '<div style="margin-top:12px">'+renderLearningContentHtml(item.content)+'</div></details>'+
+    '<span class="file-meta">Published content • Version '+escapeMaterialText(item.version)+'</span></article>').join('');
+}
+async function loadPublishedCatalogue(){
+  const notice=document.getElementById('publishedCatalogueNotice');
+  const host=document.getElementById('publishedCatalogueItems');
+  if(!notice||!host)return;
+  notice.textContent='Loading all institution-wide published learning material…';host.innerHTML='';
+  try{
+    const response=await fetch('/api/v1/materials/catalog',{credentials:'same-origin',headers:portalHeaders()});
+    if(!response.ok)await apiError(response);
+    const data=await response.json();
+    publishedCatalogueItems=Array.isArray(data.items)?data.items:[];
+    renderPublishedCatalogue();
+  }catch(error){publishedCatalogueItems=[];notice.textContent=error.message||'Unable to load the published learning library.';}
+}
+function updateStudentDashboardSummary(){
+  const metrics=document.getElementById('studentDashboardMetrics');
+  const notice=document.getElementById('studentDashboardNotice');
+  if(!metrics||!notice)return;
+  const items=Array.isArray(publishedCatalogueItems)?publishedCatalogueItems:[];
+  const unique=(key)=>new Set(items.map(x=>String(x[key]||'').trim()).filter(Boolean)).size;
+  const levels=new Set(items.map(x=>String((x.academic_path||[])[0]||'').trim()).filter(Boolean)).size;
+  const cards=[['Published learning items',items.length],['Subjects available',unique('subject')],['Programmes represented',unique('programme')],['Academic levels',levels]];
+  metrics.innerHTML=cards.map(([label,value])=>'<article class="card"><b>'+escapeMaterialText(label)+'</b><h2>'+escapeMaterialText(value)+'</h2></article>').join('');
+  notice.textContent=items.length
+    ? 'Your learning library contains '+items.length+' published item(s) across '+unique('subject')+' subject(s). Select the library to browse the content.'
+    : 'There are currently no published learning resources available. New content will appear here after it is published by the institution.';
+}
+
+
+document.getElementById('studentOpenLibraryBtn')?.addEventListener('click',()=>document.getElementById('studentPublishedCatalogue')?.scrollIntoView({behavior:'smooth',block:'start'}));
+document.getElementById('studentRefreshBtn')?.addEventListener('click',loadStudentNotebookCourses);
+document.getElementById('publishedCatalogueSearch')?.addEventListener('input',renderPublishedCatalogue);
+async function openMaterialReview(materialId){
+  const host=document.getElementById('material-review-'+materialId);
+  if(!host)return;
+  host.innerHTML='<div class="notice">Loading saved AI draft and review history…</div>';
+  try{
+    const response=await fetch('/api/v1/materials/'+encodeURIComponent(materialId)+'/learning-path',{credentials:'same-origin',headers:portalHeaders()});
+    if(!response.ok)await apiError(response);
+    const data=await response.json();
+    const role=String(sessionStorage.getItem('siaPortalRole')||'').toLowerCase();
+    let actions='';
+    if(data.status==='draft')actions='<button type="button" data-workflow-action="submit" data-material-id="'+escapeMaterialText(materialId)+'">Submit for review</button>';
+    if(data.status==='pending_review')actions='<button type="button" data-workflow-action="approve" data-material-id="'+escapeMaterialText(materialId)+'">Approve learning path</button> <button type="button" class="secondary" data-workflow-action="request_changes" data-material-id="'+escapeMaterialText(materialId)+'">Request changes</button>';
+    if(data.status==='verified')actions='<button type="button" data-workflow-action="publish" data-material-id="'+escapeMaterialText(materialId)+'">Publish for students</button>';
+    const history=(data.review_history||[]).map(event=>'<li>'+escapeMaterialText(event.from_status||'start')+' → '+escapeMaterialText(event.to_status)+' • '+escapeMaterialText(event.comment||'')+'</li>').join('');
+    host.innerHTML='<div class="artifact-card"><span class="tag">Status: '+escapeMaterialText(data.status)+' • Version '+escapeMaterialText(data.version)+'</span>'+
+      '<h3>AI learning path review</h3>'+renderLearningContentHtml(data.content)+
+      (actions?'<div class="material-actions" style="margin-top:12px">'+actions+'</div>':'<p class="hint">This version has no further available workflow action.</p>')+
+      '<details style="margin-top:10px"><summary>Review history</summary><ul>'+history+'</ul></details></div>';
+  }catch(error){host.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Unable to load learning path.')+'</div>';}
+}
+async function runLearningWorkflowAction(materialId,action){
+  const url=action==='submit'?'/submit-review':action==='publish'?'/publish':'/review';
+  const options={method:'POST',credentials:'same-origin',headers:portalHeaders()};
+  if(action==='approve'||action==='request_changes'){
+    let comment='';
+    if(action==='request_changes'){comment=prompt('Describe the changes required:')||'';if(!comment.trim())return;}
+    options.headers=portalHeaders({'Content-Type':'application/json'});
+    options.body=JSON.stringify({decision:action==='approve'?'approve':'request_changes',comment});
+  }
+  try{
+    const response=await fetch('/api/v1/materials/'+encodeURIComponent(materialId)+url,options);
+    if(!response.ok)await apiError(response);
+    await renderSharedMaterials();
+    const item=document.getElementById('material-review-'+materialId);
+    if(item)await openMaterialReview(materialId);
+    alert('Learning path status updated successfully.');
+  }catch(error){alert(error.message||'Unable to update learning path status.');}
+}
+async function generateV6LearningPath(materialId,button){
+  button.disabled=true;button.textContent='Generating…';
+  try{
+    const response=await fetch('/api/v1/materials/'+encodeURIComponent(materialId)+'/generate-learning-path',{method:'POST',credentials:'same-origin',headers:portalHeaders()});
+    if(!response.ok)await apiError(response);
+    await renderSharedMaterials();
+    await openMaterialReview(materialId);
+  }catch(error){alert(error.message||'AI generation failed.');}
+  finally{button.disabled=false;button.textContent='Generate / Regenerate AI draft';}
+}
+async function loadSharedOfferings(){
+  sharedOfferingSelect.innerHTML='<option value="">Loading your academic offerings…</option>';sharedMaterialsList.innerHTML='';
+  const notice=document.getElementById('sharedFilesNotice');notice.textContent='Loading academic offerings…';
+  try{const response=await fetch('/api/v1/academic/hierarchy',{credentials:'same-origin',headers:portalHeaders()});if(!response.ok)await apiError(response);const data=await response.json();sharedOfferings=Array.isArray(data.offerings)?data.offerings:[];
+    sharedOfferingSelect.innerHTML='<option value="">Select a subject / offering</option>'+sharedOfferings.map(item=>'<option value="'+escapeMaterialText(item.course_subject_id)+'">'+escapeMaterialText(sharedOfferingLabel(item))+'</option>').join('');
+    if(!sharedOfferings.length){notice.textContent='No academic offerings are available in this institution yet.';return;}
+    notice.textContent='Choose any institutional subject to view shared files. All Teachers can manage these resources.';await renderSharedMaterials();
+  }catch(error){sharedOfferings=[];sharedOfferingSelect.innerHTML='<option value="">Academic offerings unavailable</option>';notice.textContent=error.message||'Unable to load academic offerings.';}
+}
+async function renderSharedMaterials(){
+  const offering=selectedSharedOffering();if(!offering){sharedMaterialsList.innerHTML='';return;}
+  const notice=document.getElementById('sharedFilesNotice');notice.textContent='Loading files for '+sharedOfferingLabel(offering)+'…';sharedMaterialsList.innerHTML='';
+  try{
+    const response=await fetch('/api/v1/materials?course_subject_id='+encodeURIComponent(offering.course_subject_id),{credentials:'same-origin',headers:portalHeaders()});if(!response.ok)await apiError(response);const data=await response.json();const items=Array.isArray(data.items)?data.items:[];
+    notice.textContent=items.length+' file(s) available for '+sharedOfferingLabel(offering)+'.';
+    if(!items.length){sharedMaterialsList.innerHTML='<div class="notice">No files have been uploaded for this subject yet.</div>';return;}
+    const role=String(sessionStorage.getItem('siaPortalRole')||'').toLowerCase();
+    sharedMaterialsList.innerHTML=items.map(item=>{
+      const canArchive=role==='admin'||role==='teacher';
+      const canGenerate=false; // AI workflow is intentionally outside the current dashboard scope.
+      const date=item.created_at?new Date(item.created_at).toLocaleString():'';
+      return '<article class="unit material-file"><b>'+escapeMaterialText(item.file_name)+'</b>'+
+        '<span class="file-meta">'+formatMaterialSize(item.size_bytes)+' • '+escapeMaterialText(item.mime_type||'')+(date?' • '+escapeMaterialText(date):'')+'</span>'+
+        '<div class="material-actions"><button type="button" data-shared-download="'+escapeMaterialText(item.material_id)+'" data-shared-name="'+escapeMaterialText(item.file_name)+'">Download source</button>'+
+        (canGenerate?'<button type="button" data-generate-path="'+escapeMaterialText(item.material_id)+'">Generate / Regenerate AI draft</button>':'')+
+        (canArchive?'<button type="button" class="secondary" data-shared-archive="'+escapeMaterialText(item.material_id)+'">Archive</button>':'')+
+        '</div><div id="material-review-'+escapeMaterialText(item.material_id)+'" style="margin-top:10px"></div></article>';
+    }).join('');
+  }catch(error){notice.textContent=error.message||'Unable to load files for this subject.';}
+}
+async function uploadSharedMaterial(){
+  const role=String(sessionStorage.getItem('siaPortalRole')||'').toLowerCase();if(!['admin','teacher'].includes(role)){alert('Only Admins and Teachers can upload files.');return;}
+  const offering=selectedSharedOffering();const file=sharedMaterialFile.files?.[0];if(!offering){alert('Select an academic subject first.');return;}if(!file){alert('Choose a file first.');return;}
+  const extension=file.name.includes('.')?file.name.split('.').pop().toLowerCase():'';if(!['pdf','docx','pptx','xlsx'].includes(extension)){alert('Only PDF, DOCX, PPTX and XLSX files are accepted.');return;}if(file.size===0||file.size>25*1024*1024){alert('Choose a non-empty file no larger than 25 MB.');return;}
+  if(!confirm('Upload "'+file.name+'" to '+sharedOfferingLabel(offering)+'?'))return;const button=document.getElementById('sharedUploadBtn');button.disabled=true;button.textContent='Uploading…';
+  try{const form=new FormData();form.append('file',file,file.name);const response=await fetch('/api/v1/materials/'+encodeURIComponent(offering.course_subject_id),{method:'POST',credentials:'same-origin',headers:portalHeaders(),body:form});if(!response.ok)await apiError(response);sharedMaterialFile.value='';await renderSharedMaterials();alert('File uploaded and saved successfully.');}
+  catch(error){alert(error.message||'Upload failed.');}finally{button.disabled=false;button.textContent='Upload to selected subject';}
+}
+async function downloadSharedMaterial(id,fileName){try{const response=await fetch('/api/v1/materials/'+encodeURIComponent(id)+'/download',{credentials:'same-origin',headers:portalHeaders()});if(!response.ok)await apiError(response);const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=fileName||'academic-material';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(error){alert(error.message||'Unable to download file.');}}
+async function archiveSharedMaterial(id){if(!confirm('Archive this file? It will no longer appear in the subject file list.'))return;try{const response=await fetch('/api/v1/materials/'+encodeURIComponent(id)+'/archive',{method:'POST',credentials:'same-origin',headers:portalHeaders()});if(!response.ok)await apiError(response);await renderSharedMaterials();}catch(error){alert(error.message||'Unable to archive file.');}}
+sharedOfferingSelect?.addEventListener('change',renderSharedMaterials);
+document.getElementById('sharedUploadBtn')?.addEventListener('click',uploadSharedMaterial);
+document.getElementById('sharedRefreshBtn')?.addEventListener('click',()=>selectedSharedOffering()?renderSharedMaterials():loadSharedOfferings());
+sharedMaterialsList?.addEventListener('click',event=>{
+  const download=event.target.closest('[data-shared-download]');if(download)downloadSharedMaterial(download.dataset.sharedDownload,download.dataset.sharedName);
+  const archive=event.target.closest('[data-shared-archive]');if(archive)archiveSharedMaterial(archive.dataset.sharedArchive);
+  const generate=event.target.closest('[data-generate-path]');if(generate)generateV6LearningPath(generate.dataset.generatePath,generate);
+  const review=event.target.closest('[data-open-review]');if(review)openMaterialReview(review.dataset.openReview);
+  const action=event.target.closest('[data-workflow-action]');if(action)runLearningWorkflowAction(action.dataset.materialId,action.dataset.workflowAction);
+});
+async function renderUploadedMaterials(){
+  if(!materialList) return;
+  if(!isAcademicPathComplete()){
+    materialList.innerHTML='<div class="notice">Select the complete academic path through Subject to view shared files.</div>';
+    return;
+  }
+  const path=currentAcademicPathKey();
+  document.getElementById('materialListCaption').textContent='Shared server files for '+currentPathParts().join(' / ');
+  materialList.innerHTML='<div class="notice">Loading shared study materials...</div>';
+  try{
+    const response=await fetch('/api/study-materials?academic_path='+encodeURIComponent(path),{headers:portalHeaders()});
+    if(!response.ok) await apiError(response);
+    const files=await response.json();
+    if(!files.length){
+      materialList.innerHTML='<div class="notice">No study material has been uploaded for this academic path yet.</div>';
+      return;
+    }
+    materialList.innerHTML=files.map(item=>{
+      const aiSupported=/\.(pdf|docx|xlsx)$/i.test(item.name);
+      return '<div class="unit material-file"><span class="tag">'+escapeMaterialText(item.academic_path.join(' / '))+'</span>'+
+      '<b>'+escapeMaterialText(item.name)+'</b><span class="file-meta">'+formatMaterialSize(item.size)+
+      ' • Uploaded '+new Date(item.uploaded_at).toLocaleString()+'</span><div class="material-actions">'+
+      '<button type="button" data-download-id="'+item.id+'" data-file-name="'+escapeMaterialText(item.name)+'">Download</button>'+
+      (item.can_delete?'<button type="button" class="secondary" data-delete-id="'+item.id+'">Delete</button>'+
+      (aiSupported?'<button type="button" data-ai-id="'+item.id+'">Generate AI Learning Path</button><button type="button" data-generate-quiz-id="'+item.id+'" data-quiz-mode="mixed">Generate Quiz</button><button type="button" class="secondary" data-generate-quiz-id="'+item.id+'" data-quiz-mode="mcq">Generate MCQs</button>':''):'')+
+      '</div></div>';
+    }).join('');
+  }catch(error){
+    materialList.innerHTML='<div class="notice">'+escapeMaterialText(error.message||'Unable to load shared study materials.')+'</div>';
+  }
+}
+function renderAiLearningPath(data){
+  const output=document.getElementById('aiLearningOutput');
+  const units=Array.isArray(data.units)?data.units:[];
+  const plans=Array.isArray(data.study_plan)?data.study_plan:[];
+  output.innerHTML='<div class="unit" style="grid-column:1/-1"><span class="tag">'+escapeMaterialText(data.provider||'AI')+' • '+escapeMaterialText(data.model||'')+'</span>'+
+    '<h2 style="font-size:19px;margin-top:10px">AI-generated Learning Path</h2>'+
+    '<p class="hint">'+escapeMaterialText((data.academic_path||[]).join(' / '))+'</p>'+
+    (data.overall_advice?'<p>'+escapeMaterialText(data.overall_advice)+'</p>':'')+
+    units.map(unit=>'<div class="question"><b>Unit '+escapeMaterialText(String(unit.unit_no??''))+': '+escapeMaterialText(unit.title||'Untitled unit')+'</b>'+
+      '<p class="hint">'+escapeMaterialText((unit.topics||[]).join(' • '))+'</p>'+
+      ((unit.learning_objectives||[]).length?'<b>Learning objectives</b><ul>'+unit.learning_objectives.map(x=>'<li>'+escapeMaterialText(x)+'</li>').join('')+'</ul>':'')+
+      '<span class="file-meta">Estimated study time: '+escapeMaterialText(String(unit.estimated_hours??'Not specified'))+' hours</span></div>').join('')+
+    (plans.length?'<h3>Suggested weekly plan</h3>'+plans.map(week=>'<div class="question"><b>Week '+escapeMaterialText(String(week.week??''))+': '+escapeMaterialText(week.focus||'')+'</b>'+
+      '<ul>'+(week.activities||[]).map(x=>'<li>'+escapeMaterialText(x)+'</li>').join('')+'</ul>'+
+      '<p>'+escapeMaterialText(week.revision_task||'')+'</p></div>').join(''):'')+
+    '<p class="notice">'+escapeMaterialText(data.notice||'AI-generated suggestions. Verify against the official syllabus.')+'</p></div>';
+}
+async function generateLearningPath(materialId,button){
+  const output=document.getElementById('aiLearningOutput');
+  button.disabled=true;
+  button.textContent='Generating…';
+  output.innerHTML='<div class="notice" style="grid-column:1/-1">Gemini is reading the syllabus and preparing the learning path. This may take a little time.</div>';
+  try{
+    const response=await fetch('/api/study-materials/'+Number(materialId)+'/generate-learning-path',{method:'POST',headers:portalHeaders()});
+    if(!response.ok) await apiError(response);
+    const result=await response.json();
+    renderAiLearningPath(result);
+    output.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+    output.innerHTML='<div class="notice" style="grid-column:1/-1">'+escapeMaterialText(error.message||'AI learning-path generation failed.')+'</div>';
+  }finally{
+    button.disabled=false;
+    button.textContent='Generate AI Learning Path';
+  }
+}
+function showUploadConfirmation(file){
+  const dialog=document.getElementById('materialConfirmDialog');
+  document.getElementById('confirmFileName').textContent=file.name;
+  document.getElementById('confirmClassName').textContent=currentPathParts().join(' / ');
+  if(typeof dialog.showModal==='function') dialog.showModal();
+  else if(window.confirm('Upload '+file.name+' to '+currentPathParts().join(' / ')+'?')) confirmMaterialUpload(true);
+  else confirmMaterialUpload(false);
+}
+async function confirmMaterialUpload(approved){
+  const dialog=document.getElementById('materialConfirmDialog');
+  if(dialog.open) dialog.close();
+  if(!approved){pendingMaterialFile=null;materialInput.value='';return;}
+  const file=pendingMaterialFile;pendingMaterialFile=null;
+  if(!file) return;
+  if(sessionStorage.getItem('siaPortalRole')!=='teacher'){
+    alert('Only a teacher can upload study material.');materialInput.value='';return;
+  }
+  try{
+    const path=currentAcademicPathKey();
+    const response=await fetch('/api/study-materials?academic_path='+encodeURIComponent(path),{
+      method:'POST',
+      headers:portalHeaders({'Content-Type':file.type||'application/octet-stream','X-File-Name':encodeURIComponent(file.name)}),
+      body:file
+    });
+    if(!response.ok) await apiError(response);
+    alert('Study material uploaded to the central portal successfully.');
+    materialInput.value='';
+    await renderUploadedMaterials();
+  }catch(error){
+    alert(error.message||'Upload failed. Please try again.');
+  }
+}
+async function openStudyMaterial(id,fileName){
+  try{
+    const response=await fetch('/api/study-materials/'+Number(id)+'/download',{headers:portalHeaders()});
+    if(!response.ok) await apiError(response);
+    const blob=await response.blob();
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=fileName||'study-material';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(error){alert(error.message||'Unable to download this file.');}
+}
+async function deleteStudyMaterial(id){
+  if(sessionStorage.getItem('siaPortalRole')!=='teacher'){alert('Only teachers can delete study material.');return;}
+  if(!confirm('Delete this server-stored study material?')) return;
+  try{
+    const response=await fetch('/api/study-materials/'+Number(id),{method:'DELETE',headers:portalHeaders()});
+    if(!response.ok) await apiError(response);
+    await renderUploadedMaterials();
+  }catch(error){alert(error.message||'Unable to delete this file.');}
+}
+materialInput.addEventListener('change',()=>{
+  const file=materialInput.files&&materialInput.files[0];
+  if(!file) return;
+  const extension=file.name.includes('.')?file.name.split('.').pop().toLowerCase():'';
+  if(!allowedExtensions.includes(extension)){
+    alert('Unsupported file type. Please choose PPT, PPTX, DOC, DOCX, XLS, XLSX, PDF or an image.');
+    materialInput.value='';return;
+  }
+  if(file.size>25*1024*1024){
+    alert('The maximum upload size is 25 MB.');materialInput.value='';return;
+  }
+  pendingMaterialFile=file;showUploadConfirmation(file);
+});
+document.getElementById('uploadMaterialBtn').addEventListener('click',()=>{
+  if(sessionStorage.getItem('siaPortalRole')!=='teacher'){alert('Only a teacher can upload study material.');return;}
+  if(!isAcademicPathComplete()){alert('Complete the academic path through Subject before uploading.');return;}
+  if(!materialInput.files||!materialInput.files.length){materialInput.click();return;}
+  materialInput.dispatchEvent(new Event('change'));
+});
+document.getElementById('refreshMaterialsBtn').addEventListener('click',renderUploadedMaterials);
+materialList.addEventListener('click',event=>{
+  const download=event.target.closest('[data-download-id]');
+  if(download) openStudyMaterial(Number(download.dataset.downloadId),download.dataset.fileName);
+  const remove=event.target.closest('[data-delete-id]');
+  if(remove) deleteStudyMaterial(Number(remove.dataset.deleteId));
+  const ai=event.target.closest('[data-ai-id]');
+  if(ai) generateLearningPath(Number(ai.dataset.aiId),ai);
+  const quiz=event.target.closest('[data-generate-quiz-id]');
+  if(quiz) generateQuiz(Number(quiz.dataset.generateQuizId),quiz.dataset.quizMode||'mixed',quiz);
+});
+
+document.getElementById('practice').addEventListener('click',event=>{
+  const start=event.target.closest('[data-start-quiz]');if(start)startQuiz(Number(start.dataset.startQuiz));
+  const preview=event.target.closest('[data-preview-quiz]');if(preview){fetch('/api/quizzes/'+Number(preview.dataset.previewQuiz),{headers:portalHeaders()}).then(async r=>{if(!r.ok)await apiError(r);return r.json();}).then(renderQuizPreview).catch(e=>alert(e.message));}
+  const publish=event.target.closest('[data-publish-quiz]');if(publish)publishQuiz(Number(publish.dataset.publishQuiz));
+});
+
+const ADMIN_ARTIFACTS=[{"id":"bp","name":"Business Process","description":"Centralized academic rules BP-01 to BP-15."},{"id":"wire","name":"Wireframes","description":"Existing college-branded Teacher, Student and Admin screens; only main navigation moved left."},{"id":"dfd","name":"Data Flow Diagram","description":"ERP identity, syllabus and PO inputs → generation → database → published student retrieval."},{"id":"tl","name":"Technical Landscape","description":"Local FastAPI (Python) service with PostgreSQL persistence and a browser frontend; eSanchalan session handoff and AI-provider adapters are integration points."},{"id":"if","name":"Information Flow","description":"Education level → academic year → conditional standard/stream/programme/year/semester → subject."},{"id":"doc","name":"Document Flow","description":"Original syllabus, extraction, draft, publication and supplementary documents."},{"id":"pf","name":"Process Flow","description":"Select offering, upload, verify extraction, generate, review, verify, publish, retrieve."},{"id":"wkf","name":"Workflow","description":"Draft → Pending Review → Verified → Published → Archived; revisions create new drafts."},{"id":"ua","name":"User Access","description":"Admin, institution-wide Teacher access, and Student read-only access to published resources."},{"id":"dash","name":"Dashboards","description":"Teacher record counts, student resource counts and administrator registry."},{"id":"md","name":"Master Data Tables","description":"Configurable academic years, offerings, access and PO groups."},{"id":"td","name":"Transaction Data Tables","description":"Permanent material IDs, version IDs, document IDs, generation jobs, publication and practice records."}];
+const ADMIN_ARTIFACT_LINKS=[["bp","pf","Academic policy → upload, review, publish, retrieve sequence"],["bp","if","Policy → academic decision rights"],["bp","doc","Policy → syllabus, approval and archive evidence"],["bp","md","Academic eligibility → education, subject and outcome masters"],["bp","ua","Academic policy → institution-wide Teacher and published-only Student access"],["pf","wkf","Process steps → extraction, review and publication states"],["pf","wire","Human steps → teacher and student screens"],["pf","dfd","Process steps → ERP, document, AI and database exchanges"],["pf","doc","Process handoffs → documents and verification records"],["if","dash","Information needs → coverage and assessment metrics"],["if","wire","Academic decisions → displayed content and filters"],["if","ua","Decision rights → academic data visibility"],["doc","td","Document IDs → syllabus and version transactions"],["doc","wire","Document lifecycle → upload and preview controls"],["wire","md","Dropdown fields → stable academic master IDs"],["wire","td","Review and assessment fields → transaction attributes"],["wire","ua","Screen actions → role permissions"],["dfd","tl","Data flows → API, storage, worker and AI adapter"],["dfd","md","Source of truth → academic identity and master ownership"],["dfd","td","Data stores → version, job, publication and attempt grain"],["md","td","Subject offering IDs → transaction foreign keys"],["md","dash","Master context → dashboard filters"],["td","dash","Published versions and attempts → dashboard counts"],["td","doc","Publication events → document records"],["wkf","ua","Review and publication states → permitted teacher actions"],["wkf","td","State transitions → status history"],["wkf","doc","Verified workflow → release published documents"],["ua","dash","Institution-wide Teacher permissions → shared dashboard results"],["ua","wire","Access permissions → visible and allowed actions"],["tl","wkf","Platform capabilities → processing and retry behavior"],["tl","ua","ERP identity → roles and institution-level access checks"],["dash","bp","Coverage evidence → academic policy review",1],["dash","pf","Generation and review metrics → process improvements",1]];
+
+let activeAdminTab='overview';
+function showAdminTab(tab){
+ if(sessionStorage.getItem('siaPortalRole')!=='admin')return;
+ activeAdminTab=tab;
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
+ const map={overview:'adminOverview',programmes:'adminProgrammeManagement',hierarchy:'adminHierarchy',po:'adminPoMaster',documents:'adminDocuments',users:'adminUsers'};
+ Object.entries(map).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.hidden=key!==tab;});
+ if(tab==='hierarchy')renderAdminHierarchy();
+ if(tab==='po')loadAdminProgrammeOutcomes();
+ if(tab==='users')loadAdminUsers();
+ if(tab==='documents')loadAdminDocuments();
+ if(tab==='overview')renderAdminOverview();
+}
+async function renderAdminOverview(){
+ const host=document.getElementById('adminOverviewCards');
+ const defs=document.getElementById('adminMetricDefinitions');
+ host.textContent='Loading institution metrics…';
+ try{
+  const r=await fetch('/api/v1/admin/dashboard',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)await apiError(r);
+  const data=await r.json(),m=data.metrics,d=data.definitions;
+  const labels=[['Admin accounts','admin_accounts'],['Teacher accounts','teacher_accounts'],['Student accounts','student_accounts'],['Teaching material records','teaching_material_records'],['AI Academic Notebooks','academic_notebooks'],['Notebooks in review','notebooks_in_review'],['Published notebooks','published_notebooks'],['Workflow events','workflow_events']];
+  host.innerHTML=labels.map(([label,key])=>'<article class="card"><b>'+escapeMaterialText(label)+'</b><h2 style="font-size:27px;margin:8px 0">'+escapeMaterialText(m[key])+'</h2><p class="hint">'+escapeMaterialText(d[key])+'</p></article>').join('');
+  defs.textContent='Metrics are institution-scoped unless explicitly described as a shared master. Counts are records, not quality scores. Artifact review count means the latest review status is Reviewed with evidence. No maturity score is calculated.';
+ }catch(e){host.textContent=e.message||'Unable to load Admin dashboard metrics.';defs.textContent='Metric definitions are provided by the Admin dashboard API.';}
+}
+function renderAdminHierarchy(){
+ const host=document.getElementById('adminHierarchyContent');
+ const levels=academicCatalogue.levels||[];
+ if(!levels.length){host.textContent='No hierarchy data returned. Check the academic hierarchy API and database migration status.';return;}
+ const walk=nodes=>'<ul>'+nodes.map(n=>'<li><b>'+escapeMaterialText(n.name)+'</b> <span class="hint">('+escapeMaterialText(n.kind)+')</span>'+(n.children?.length?walk(n.children):'')+'</li>').join('')+'</ul>';
+ host.innerHTML='<p>'+levels.length+' active academic levels; '+(academicCatalogue.offerings||[]).length+' active offerings.</p>'+levels.map(l=>'<div class="artifact-card"><b>'+escapeMaterialText(l.name)+'</b>'+walk(l.children||[])+'</div>').join('');
+}
+function fillProfileSelect(id,items,valueKey,labelKey,selected){
+ const el=document.getElementById(id);if(!el)return;
+ const first=el.options[0]?.outerHTML||'<option value="">Select</option>';
+ el.innerHTML=first+(items||[]).map(x=>'<option value="'+escapeMaterialText(x[valueKey])+'">'+escapeMaterialText(x[labelKey])+'</option>').join('');
+ el.value=selected||'';
+}
+async function loadMyProfile(){
+ const status=document.getElementById('profileStatusNotice');
+ try{
+  const [pr,op]=await Promise.all([
+   fetch('/api/v1/profile',{credentials:'same-origin',headers:portalHeaders()}),
+   fetch('/api/v1/profile/options',{credentials:'same-origin',headers:portalHeaders()})
+  ]);
+  if(!pr.ok)await apiError(pr);if(!op.ok)await apiError(op);
+  const p=await pr.json(),o=await op.json(),role=String(p.role_name||'').toLowerCase(),v=p.profile||{};
+  document.getElementById('profileBio').value='Shubh Verma';
+  document.getElementById('profileTeacherFields').hidden=role!=='teacher';
+  document.getElementById('profileStudentFields').hidden=role!=='student';
+  if(role==='teacher')fillProfileSelect('profileDepartment',o.departments,'department_id','department_name',v.department_id);
+  if(role==='student'){
+   fillProfileSelect('profileStudentDepartment',o.departments,'department_id','department_name',v.department_id);
+   fillProfileSelect('profileCourse',o.courses,'course_id','course_name',v.course_id);
+   fillProfileSelect('profileClass',o.classes,'class_id','class_name',v.class_id);
+   fillProfileSelect('profileSemester',o.semesters,'semester_id','semester_name',v.semester_id);
+   fillProfileSelect('profileDivision',o.divisions,'division_id','division_name',v.division_id);
+   fillProfileSelect('profileAcademicYear',o.academic_years,'academic_year_id','year_label',v.academic_year_id);
+  }
+  const state=p.profile_completion_status==='complete'?'Academic profile complete':'Academic profile incomplete';
+  const roll=v.roll_no?' · Roll No. '+v.roll_no:'';
+  status.textContent=state+roll+'. Your profile name is Shubh Verma. Academic placement is optional until the institution master records are ready.';
+ }catch(e){status.textContent=e.message||'Unable to load profile details.';}
+}
+document.getElementById('profileBtn').addEventListener('click',async()=>{
+ const panel=document.getElementById('profilePanel');panel.hidden=!panel.hidden;
+ if(!panel.hidden){await loadMyProfile();panel.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+document.getElementById('closeProfileBtn').addEventListener('click',()=>{if(sessionStorage.getItem('siaPortalRole')==='teacher')showTeacherView('dashboard');else document.getElementById('profilePanel').hidden=true;});
+document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
+ const btn=document.getElementById('saveProfileBtn'),notice=document.getElementById('profileSaveNotice');
+ const role=document.getElementById('portalMain').dataset.role;
+ const payload={bio:'Shubh Verma'};
+ if(role==='teacher')payload.department_id=document.getElementById('profileDepartment').value||null;
+ if(role==='student'){
+  payload.department_id=document.getElementById('profileStudentDepartment').value||null;
+  payload.course_id=document.getElementById('profileCourse').value||null;
+  payload.class_id=document.getElementById('profileClass').value||null;
+  payload.semester_id=document.getElementById('profileSemester').value||null;
+  payload.division_id=document.getElementById('profileDivision').value||null;
+  payload.academic_year_id=document.getElementById('profileAcademicYear').value||null;
+ }
+ btn.disabled=true;notice.textContent='Saving profile…';
+ try{
+  const r=await fetch('/api/v1/profile',{method:'PATCH',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify(payload)});
+  if(!r.ok)await apiError(r);const data=await r.json();
+  notice.textContent=data.profile_completion_status==='complete'?'Profile saved. Academic profile is complete.':'Profile saved. Academic placement remains incomplete until all required institution fields are available.';
+  await loadMyProfile();
+ }catch(e){notice.textContent=e.message||'Unable to save profile.';}
+ finally{btn.disabled=false;}
+});
+
+async function loadAdminProgrammeOutcomes(){
+ const host=document.getElementById('adminPoContent');host.textContent='Loading approved Programme Outcomes…';
+ try{const r=await fetch('/api/v1/admin/programme-outcomes',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)await apiError(r);const data=await r.json();host.innerHTML=data.items.length?'<div class="artifact-table-wrap"><table><thead><tr><th>Code</th><th>Programme Outcome</th><th>Description</th><th>Master version</th></tr></thead><tbody>'+data.items.map(x=>'<tr><td><b>'+escapeMaterialText(x.programme_outcome_code)+'</b></td><td>'+escapeMaterialText(x.title)+'</td><td>'+escapeMaterialText(x.description)+'</td><td>'+escapeMaterialText(x.master_version)+'</td></tr>').join('')+'</tbody></table></div>':'No active Programme Outcomes found. Confirm migration 012 is installed.';}catch(e){host.textContent=e.message||'Unable to load Programme Outcomes.';}
+}
+
+async function loadAdminUsers(){
+ const host=document.getElementById('adminUsersContent');host.textContent='Loading institution accounts…';
+ try{
+  const r=await fetch('/api/v1/admin/users',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)await apiError(r);
+  const data=await r.json(),c=data.role_counts||{},s=data.status_counts||{};
+  const rows=(data.items||[]).map(x=>{
+   const action=x.role==='Admin'?'—':x.account_status==='Active'
+    ?'<button type="button" class="secondary" data-user-status="Inactive" data-user-id="'+escapeMaterialText(x.user_id)+'">Deactivate</button>'
+    :'<button type="button" data-user-status="Active" data-user-id="'+escapeMaterialText(x.user_id)+'">Activate</button>';
+   return '<tr><td>'+escapeMaterialText(x.full_name)+'</td><td>'+escapeMaterialText(x.login_id)+'</td><td>'+escapeMaterialText(x.role)+'</td><td>'+escapeMaterialText(x.account_status)+'</td><td>'+escapeMaterialText(x.profile_completion_status||'incomplete')+'</td><td>'+action+'</td></tr>';
+  }).join('');
+  host.innerHTML='<div class="cards"><article class="card"><b>Admin</b><h2>'+Number(c.Admin||0)+'</h2><p class="hint">Maximum one account</p></article><article class="card"><b>Teachers</b><h2>'+Number(c.Teacher||0)+'</h2></article><article class="card"><b>Students</b><h2>'+Number(c.Student||0)+'</h2></article><article class="card"><b>Pending</b><h2>'+Number(s.Pending||0)+'</h2></article><article class="card"><b>Active</b><h2>'+Number(s.Active||0)+'</h2></article></div><div class="artifact-table-wrap"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role</th><th>Account status</th><th>Profile</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }catch(e){host.textContent=e.message||'Unable to load institution accounts.';}
+}
+document.getElementById('adminUsersContent').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-user-status]');if(!btn)return;
+ const status=btn.dataset.userStatus,userId=btn.dataset.userId;
+ if(!confirm((status==='Active'?'Activate':'Deactivate')+' this account?'))return;
+ btn.disabled=true;
+ try{
+  const r=await fetch('/api/v1/admin/users/'+encodeURIComponent(userId)+'/status',{method:'PATCH',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({account_status:status})});
+  if(!r.ok)await apiError(r);await loadAdminUsers();
+ }catch(err){alert(err.message||'Unable to update account status.');}
+ finally{btn.disabled=false;}
+});
+async function loadAdminDocuments(){
+ const host=document.getElementById('adminDocumentsContent'),store=document.getElementById('adminNotebookStoreContent');
+ host.textContent='Loading institution document register…';store.textContent='Loading AI Academic Notebook store…';
+ try{
+  const [r,nr]=await Promise.all([fetch('/api/v1/admin/documents',{credentials:'same-origin',headers:portalHeaders()}),fetch('/api/v1/notebooks/admin/store',{credentials:'same-origin',headers:portalHeaders()})]);
+  if(!r.ok)await apiError(r);if(!nr.ok)throw new Error(notebookApiError(await nr.json()));
+  const data=await r.json(),notebooks=await nr.json();
+  host.innerHTML=data.items.length?'<p>'+data.count+' source document metadata record(s). Private storage keys are not exposed.</p><div class="artifact-table-wrap"><table><thead><tr><th>File</th><th>Offering</th><th>Type</th><th>Size</th><th>Status</th><th>Uploaded by</th></tr></thead><tbody>'+data.items.map(x=>'<tr><td>'+escapeMaterialText(x.original_file_name)+'</td><td>'+escapeMaterialText(x.course_subject_id)+'</td><td>'+escapeMaterialText(x.detected_mime_type||x.file_extension||'')+'</td><td>'+Number(x.size_bytes||0).toLocaleString()+' bytes</td><td>'+escapeMaterialText(x.material_status)+'</td><td>'+escapeMaterialText(x.uploaded_by||'—')+'</td></tr>').join('')+'</tbody></table></div>':'No source-document metadata is registered yet.';
+  store.innerHTML=notebooks.count?'<p>'+notebooks.count+' Academic Notebook record(s).</p><div class="artifact-table-wrap"><table><thead><tr><th>Course</th><th>Section / Subject</th><th>Source file</th><th>Version</th><th>Workflow status</th><th>Last updated</th></tr></thead><tbody>'+notebooks.items.map(x=>'<tr><td>'+escapeMaterialText(x.course_name)+'</td><td>'+escapeMaterialText([x.class_name,x.semester_name,x.subject_name].filter(Boolean).join(' • '))+'</td><td>'+escapeMaterialText(x.original_file_name)+'</td><td>'+escapeMaterialText(x.current_version)+'</td><td>'+escapeMaterialText(String(x.lifecycle_status).replaceAll('_',' '))+'</td><td>'+escapeMaterialText(x.updated_at?new Date(x.updated_at).toLocaleString():'')+'</td></tr>').join('')+'</tbody></table></div>':'No AI Academic Notebooks have been created yet.';
+ }catch(e){host.textContent=e.message||'Unable to load document register.';store.textContent=e.message||'Unable to load Academic Notebook store.';}
+}
+async function loadAdminActivity(){
+ const host=document.getElementById('adminActivityContent');host.textContent='Loading workflow and security audit history…';
+ try{
+  const [wr,ar]=await Promise.all([fetch('/api/v1/admin/activity',{credentials:'same-origin',headers:portalHeaders()}),fetch('/api/v1/admin/audit-logs?limit=100&offset=0',{credentials:'same-origin',headers:portalHeaders()})]);
+  if(!wr.ok)await apiError(wr);if(!ar.ok)await apiError(ar);const w=await wr.json(),a=await ar.json();
+  const wrs=w.items.map(x=>'<tr><td>'+escapeMaterialText(x.created_at?new Date(x.created_at).toLocaleString():'')+'</td><td>'+escapeMaterialText(x.actor_name||'')+'</td><td>'+escapeMaterialText(x.entity_type+' / '+x.entity_id)+'</td><td>'+escapeMaterialText((x.from_status||'—')+' → '+x.to_status)+'</td><td>'+escapeMaterialText(x.comment||'')+'</td></tr>').join('');
+  const ars=a.items.map(x=>'<tr><td>'+escapeMaterialText(x.created_at?new Date(x.created_at).toLocaleString():'')+'</td><td>'+escapeMaterialText(x.actor_name||'')+'</td><td>'+escapeMaterialText(x.action)+'</td><td>'+escapeMaterialText(x.entity_type+' / '+x.entity_id)+'</td><td><code>'+escapeMaterialText(JSON.stringify(x.details||{}))+'</code></td></tr>').join('');
+  host.innerHTML='<div class="cards"><article class="card"><b>Workflow events</b><h2>'+w.count+'</h2></article><article class="card"><b>Security audit records</b><h2>'+a.count+'</h2></article></div><h3>Workflow history</h3>'+(wrs?'<div class="artifact-table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Entity</th><th>Transition</th><th>Comment</th></tr></thead><tbody>'+wrs+'</tbody></table></div>':'<p class="notice">No workflow events are recorded yet.</p>')+'<h3 style="margin-top:18px">Security audit history</h3><p class="hint">Showing '+a.items.length+' of '+a.count+' institution audit records. Credentials, password hashes and session tokens are never returned.</p>'+(ars?'<div class="artifact-table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody>'+ars+'</tbody></table></div>':'<p class="notice">No security audit records are recorded yet.</p>');
+ }catch(e){host.textContent=e.message||'Unable to load activity and audit history.';}
+}
+
+async function loadAdminArtifacts(){
+ const host=document.getElementById('adminArtifactContent');host.textContent='Loading institutional artifact register…';
+ try{
+  const r=await fetch('/api/v1/admin/artifacts',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)await apiError(r);
+  const data=await r.json();
+  const cards=data.items.map(a=>{
+   const evidence=Array.isArray(a.evidence)?a.evidence.join('\n'):'';
+   return '<article class="artifact-card"><div class="artifact-meta">ARTIFACT '+escapeMaterialText(a.artifact_code)+' · REVIEW: '+escapeMaterialText(a.review_status.replaceAll('_',' ').toUpperCase())+'</div><h3>'+escapeMaterialText(a.artifact_name)+'</h3><p>'+escapeMaterialText(a.description||'')+'</p><p class="hint">Reviewer: '+escapeMaterialText(a.reviewer_name||'Not reviewed')+(a.reviewed_at?' · '+escapeMaterialText(new Date(a.reviewed_at).toLocaleString()):'')+'</p><label>Review status</label><select data-review-status="'+escapeMaterialText(a.artifact_id)+'"><option value="in_review" '+(a.review_status==='in_review'?'selected':'')+'>In review</option><option value="reviewed" '+(a.review_status==='reviewed'?'selected':'')+'>Reviewed (requires evidence)</option><option value="needs_revision" '+(a.review_status==='needs_revision'?'selected':'')+'>Needs revision</option></select><label>Review notes</label><textarea rows="2" data-review-notes="'+escapeMaterialText(a.artifact_id)+'">'+escapeMaterialText(a.review_notes||'')+'</textarea><label>Evidence references (one per line; document ID or approved URL)</label><textarea rows="2" data-review-evidence="'+escapeMaterialText(a.artifact_id)+'">'+escapeMaterialText(evidence)+'</textarea><button type="button" data-save-review="'+escapeMaterialText(a.artifact_id)+'">Save review</button></article>';
+  }).join('');
+  const name=id=>data.items.find(a=>a.artifact_id===id)?.artifact_name||id;
+  const edges=data.relationships.map(e=>'<tr><td>'+escapeMaterialText(name(e.source_id))+'</td><td>'+escapeMaterialText(name(e.target_id))+'</td><td>'+escapeMaterialText(e.relationship_description)+'</td><td>'+escapeMaterialText(e.dependency_type)+'</td></tr>').join('');
+  host.innerHTML='<div class="notice">Persisted register: '+data.count+' artifacts and '+data.relationship_count+' relationships. Review records are append-only. Numeric maturity scoring is <b>not configured</b>; no score is calculated without an institution-approved rubric.</div><div class="artifact-grid" style="margin-top:13px">'+cards+'</div><div class="artifact-table-wrap"><h3>Artifact dependency and feedback register</h3><table><thead><tr><th>From</th><th>To</th><th>Relationship</th><th>Type</th></tr></thead><tbody>'+edges+'</tbody></table></div>';
+ }catch(e){host.textContent=e.message||'Unable to load the artifact register.';}
+}
+document.getElementById('adminArtifactContent')?.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-save-review]');if(!b)return;const id=b.dataset.saveReview;
+ const status=document.querySelector('[data-review-status="'+id+'"]').value;
+ const notes=document.querySelector('[data-review-notes="'+id+'"]').value;
+ const evidence=document.querySelector('[data-review-evidence="'+id+'"]').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ b.disabled=true;
+ try{const r=await fetch('/api/v1/admin/artifacts/'+encodeURIComponent(id)+'/reviews',{method:'POST',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({review_status:status,review_notes:notes,evidence})});if(!r.ok)await apiError(r);await loadAdminArtifacts();}
+ catch(err){alert(err.message||'Unable to save artifact review.');}finally{b.disabled=false;}
+});
+document.getElementById('adminRosterImportBtn').addEventListener('click',async()=>{
+ const host=document.getElementById('adminRosterResult'),btn=document.getElementById('adminRosterImportBtn');let accounts;
+ try{accounts=JSON.parse(document.getElementById('adminRosterJson').value);if(!Array.isArray(accounts)||!accounts.length)throw new Error('Paste a non-empty JSON array of Teacher and Student accounts.');}
+ catch(err){host.textContent=err.message||'Roster JSON is invalid.';return;}
+ if(!confirm('Import '+accounts.length+' Teacher/Student account(s)? This creates new accounts; existing records are not replaced.'))return;
+ btn.disabled=true;host.textContent='Importing roster transactionally…';
+ try{
+  const r=await fetch('/api/v1/admin/accounts/roster/import',{method:'POST',credentials:'same-origin',headers:portalHeaders({'Content-Type':'application/json'}),body:JSON.stringify({accounts})});if(!r.ok)await apiError(r);
+  const data=await r.json();
+  host.innerHTML='<p><b>Import successful:</b> '+data.created_count+' account(s) created.</p><p>Accounts are Pending and require Admin activation. Initial passwords are shown only in this response; distribute securely and require password change at first sign-in.</p><div class="artifact-table-wrap"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role</th><th>One-time initial password</th></tr></thead><tbody>'+data.accounts.map(a=>'<tr><td>'+escapeMaterialText(a.full_name)+'</td><td>'+escapeMaterialText(a.login_id)+'</td><td>'+escapeMaterialText(a.role)+'</td><td><code>'+escapeMaterialText(a.initial_password)+'</code></td></tr>').join('')+'</tbody></table></div>';
+  document.getElementById('adminRosterJson').value='';await loadAdminUsers();
+ }catch(err){host.textContent=err.message||'Roster import failed. No partial batch was committed.';}finally{btn.disabled=false;}
+});
+document.getElementById('adminNav').addEventListener('click',e=>{const b=e.target.closest('[data-admin-tab]');if(b)showAdminTab(b.dataset.adminTab);});
+
+async function loadTeacherDashboard(){
+  const notice=document.getElementById('teacherDashboardNotice');
+  if(notice)notice.textContent='Loading your institution-wide notebook activity…';
+  await loadTeacherNotebooks();
+  if(notice)notice.textContent='Your notebook activity is up to date. Use AI Notebook to create new learning material or Review, Edit & Publish to manage existing notebooks.';
+}
+
+/* AI ACADEMIC NOTEBOOK — teacher workflow */
+let activeTeacherNotebookId=null;
+let activeTeacherNotebookData=null;
+const notebookSectionLabels={study_notes:'AI Study Notes',course_outcomes:'Course Outcomes (CO)',co_po_mapping:'CO–PO Mapping',quiz:'Quiz / MCQ',question_bank:'Question Bank',presentation:'Gemini PPT Studio',youtube:'YouTube Learning Videos'};
+function notebookApiError(data){return typeof data.detail==='string'?data.detail:(data.detail?.message||'The request could not be completed.');}
+let teacherAcademicLevels=[];
+let teacherAcademicNodeIndex={};
+let teacherSelectedOfferingId=null;
+let teacherSelectedPath=[];
+const teacherPathFieldConfig={
+ stream:{wrap:'teacherPathStreamWrap',select:'teacherPathStream',label:'teacherPathStreamLabel'},
+ programme:{wrap:'teacherPathProgrammeWrap',select:'teacherPathProgramme'},
+ year:{wrap:'teacherPathYearWrap',select:'teacherPathYear'},
+ semester:{wrap:'teacherPathSemesterWrap',select:'teacherPathSemester'},
+ subject:{wrap:'teacherPathSubjectWrap',select:'teacherPathSubject'}
+};
+function resetTeacherPathFields(){
+ Object.values(teacherPathFieldConfig).forEach(x=>{
+  const wrap=document.getElementById(x.wrap),select=document.getElementById(x.select);
+  wrap.hidden=true;select.innerHTML='<option value="">Select previous step first</option>';select.disabled=true;
+ });
+ teacherSelectedOfferingId=null;teacherSelectedPath=[];
+ document.getElementById('teacherNotebookFile').disabled=true;
+ document.getElementById('teacherNotebookFile').value='';
+ document.getElementById('teacherCreateNotebookBtn').disabled=true;
+ document.getElementById('teacherPathSummary').textContent='Choose an education level to begin the academic path.';
+}
+function teacherFillPathField(field,nodes){
+ const cfg=teacherPathFieldConfig[field];if(!cfg)return;
+ const wrap=document.getElementById(cfg.wrap),select=document.getElementById(cfg.select);
+ const usable=(nodes||[]).filter(n=>n&&n.id&&n.name&&(n.kind!=='subject'||n.course_subject_id));
+ wrap.hidden=false;
+ if(field==='stream'){
+  const kinds=new Set(usable.map(n=>n.kind));
+  document.getElementById(cfg.label).textContent=kinds.has('stream')&&kinds.has('standard')?'STREAM / STANDARD':kinds.has('standard')?'STANDARD':'FACULTY / STREAM';
+ }
+ const label=field==='stream'?'Select stream / standard':field==='programme'?'Select programme':field==='year'?'Select year':field==='semester'?'Select semester':'Select subject';
+ select.innerHTML='<option value="">'+label+'</option>'+usable.map(n=>'<option value="'+escapeMaterialText(n.id)+'">'+escapeMaterialText(n.name)+'</option>').join('');
+ select.disabled=!usable.length;
+ if(!usable.length){select.innerHTML='<option value="">No linked options available</option>';document.getElementById('teacherPathSummary').textContent='No linked academic options were found at this step. Please ask Admin to check the academic classification.';}
+}
+function teacherShowNextPathStep(nodes){
+ const children=Array.isArray(nodes)?nodes:[];
+ const kinds=new Set(children.map(n=>n.kind));
+ if(kinds.has('stream')||kinds.has('standard')){
+  teacherFillPathField('stream',children.filter(n=>['stream','standard'].includes(n.kind)));return;
+ }
+ for(const kind of ['programme','year','semester','subject']){
+  if(kinds.has(kind)){teacherFillPathField(kind,children.filter(n=>n.kind===kind));return;}
+ }
+ document.getElementById('teacherPathSummary').textContent=teacherSelectedPath.join('  ›  ')+' — no further linked subjects are available at this point.';
+}
+function teacherSelectPathNode(field,nodeId){
+ const node=teacherAcademicNodeIndex[nodeId];if(!node)return;
+ teacherSelectedOfferingId=null;
+ document.getElementById('teacherNotebookFile').disabled=true;
+ document.getElementById('teacherNotebookFile').value='';
+ document.getElementById('teacherCreateNotebookBtn').disabled=true;
+ const labels={stream:'Stream / Standard',programme:'Programme',year:'Year',semester:'Semester',subject:'Subject'};
+ teacherSelectedPath.push(node.name);
+ const summary=document.getElementById('teacherPathSummary');
+ if(field==='subject'){
+  if(!node.course_subject_id){summary.textContent='This subject is not linked to an institutional offering. Please ask Admin to classify it.';return;}
+  teacherSelectedOfferingId=node.course_subject_id;
+  summary.textContent=teacherSelectedPath.join('  ›  ')+'  •  Subject offering linked and ready for upload.';
+  document.getElementById('teacherNotebookFile').disabled=false;
+  document.getElementById('teacherCreateNotebookBtn').disabled=false;
+  return;
+ }
+ summary.textContent=teacherSelectedPath.join('  ›  ');
+ teacherShowNextPathStep(node.children||[]);
+}
+async function loadTeacherAcademicPath(){
+ const select=document.getElementById('teacherPathLevel');if(!select)return;
+ select.innerHTML='<option value="">Loading education levels…</option>';resetTeacherPathFields();
+ try{
+  const r=await fetch('/api/v1/notebooks/teacher/academic-path',{credentials:'same-origin',headers:portalHeaders()});
+  if(!r.ok)throw new Error(notebookApiError(await r.json()));
+  const data=await r.json();teacherAcademicLevels=data.levels||[];teacherAcademicNodeIndex={};
+  const indexNodes=nodes=>(nodes||[]).forEach(n=>{teacherAcademicNodeIndex[n.id]=n;indexNodes(n.children||[]);});
+  indexNodes(teacherAcademicLevels.flatMap(x=>x.children||[]));
+  select.innerHTML='<option value="">Select education level</option>'+teacherAcademicLevels.map(x=>'<option value="'+escapeMaterialText(x.code)+'">'+escapeMaterialText(x.name)+'</option>').join('');
+  if(!teacherAcademicLevels.length)select.innerHTML='<option value="">No education levels configured</option>';
+  document.getElementById('teacherNotebookCreateNotice').textContent='Select Education Level → Stream → Programme → Year → Semester → Subject. The subject is linked to the existing institutional offering.';
+ }catch(e){select.innerHTML='<option value="">Unable to load education levels</option>';document.getElementById('teacherNotebookCreateNotice').textContent=e.message||'Unable to load the academic hierarchy.';}
+}
+document.getElementById('teacherPathLevel')?.addEventListener('change',e=>{
+ resetTeacherPathFields();const level=teacherAcademicLevels.find(x=>x.code===e.target.value);if(!level)return;
+ teacherSelectedPath=[level.name];document.getElementById('teacherPathSummary').textContent=level.name;
+ teacherShowNextPathStep(level.children||[]);
+});
+for(const [field,cfg] of Object.entries(teacherPathFieldConfig)){
+ document.getElementById(cfg.select)?.addEventListener('change',e=>{
+  const node=teacherAcademicNodeIndex[e.target.value];
+  // Clear all downstream selectors before applying the newly selected branch.
+  const order=['stream','programme','year','semester','subject'];
+  const index=order.indexOf(field);
+  order.slice(index+1).forEach(k=>{const c=teacherPathFieldConfig[k];document.getElementById(c.wrap).hidden=true;document.getElementById(c.select).innerHTML='<option value="">Select previous step first</option>';document.getElementById(c.select).disabled=true;});
+  teacherSelectedPath=teacherSelectedPath.slice(0,field==='stream'?1:field==='programme'?2:field==='year'?3:field==='semester'?4:5);
+  if(node)teacherSelectPathNode(field,e.target.value);
+ });
+}
+
+async function createTeacherNotebook(){
+ const section=teacherSelectedOfferingId;
+ const file=document.getElementById('teacherNotebookFile').files?.[0];
+ const notice=document.getElementById('teacherNotebookCreateNotice');
+ const btn=document.getElementById('teacherCreateNotebookBtn');
+ if(!section){notice.textContent='Complete the academic path through Subject first.';return;}
+ if(!file){notice.textContent='Choose a syllabus or study-material file.';return;}
+ const ext=file.name.includes('.')?file.name.split('.').pop().toLowerCase():'';
+ if(!['pdf','docx','pptx','xlsx'].includes(ext)){notice.textContent='Supported formats: PDF, DOCX, PPTX and XLSX.';return;}
+ if(!file.size||file.size>25*1024*1024){notice.textContent='Choose a non-empty file up to 25 MB.';return;}
+ btn.disabled=true;notice.textContent='Uploading the source document…';
+ try{
+  const form=new FormData();form.append('file',file,file.name);
+  const up=await fetch('/api/v1/notebooks/teacher/sections/'+encodeURIComponent(section)+'/upload',{method:'POST',credentials:'same-origin',headers:portalHeaders(),body:form});
+  if(!up.ok)throw new Error(notebookApiError(await up.json()));
+  const material=await up.json();notice.textContent='Upload complete. AI generation has started automatically. Preparing Study Notes, CO detection, conditional CO–PO mapping, Quiz, Question Bank, PPT and YouTube suggestions…';
+  const gen=await fetch('/api/v1/notebooks/materials/'+encodeURIComponent(material.material_id)+'/generate',{method:'POST',credentials:'same-origin',headers:portalHeaders()});
+  if(!gen.ok)throw new Error(notebookApiError(await gen.json()));
+  const result=await gen.json();document.getElementById('teacherNotebookFile').value='';
+  notice.textContent='AI Notebook created as Draft. Open Review, Edit & Publish to inspect and approve the generated sections. CO status: '+result.co_status+'. YouTube: '+result.youtube_status+'.';
+  await loadTeacherNotebooks();showTeacherView('review');await openTeacherNotebook(result.notebook_id);
+ }catch(e){notice.textContent=e.message||'Notebook upload or AI generation failed.';}
+ finally{btn.disabled=false;btn.textContent='Upload & Create Notebook';}
+}
+
+async function loadTeacherNotebooks(){
+ const host=document.getElementById('teacherNotebookList');if(!host)return;host.innerHTML='<div class="notice">Loading Academic Notebooks…</div>';
+ try{
+  const r=await fetch('/api/v1/notebooks/teacher/dashboard',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));
+  const data=await r.json(),t=data.totals||{};
+  const metrics=document.getElementById('teacherDashboardMetrics');
+  metrics.innerHTML=[['Notebooks',t.notebooks],['Drafts',t.drafts],['Submitted for review',t.submitted],['Ready to publish',t.ready_to_publish],['Published',t.published]].map(([k,v])=>'<article class="card"><b>'+escapeMaterialText(k)+'</b><h2>'+Number(v||0)+'</h2></article>').join('');
+  host.innerHTML=(data.items||[]).length?(data.items||[]).map(x=>'<article class="unit"><span class="tag">'+escapeMaterialText(String(x.lifecycle_status).replaceAll('_',' ').toUpperCase())+'</span><h3>'+escapeMaterialText(x.subject_name)+'</h3><p>'+escapeMaterialText([x.course_name,x.class_name,x.semester_name].filter(Boolean).join(' • '))+'</p><p class="file-meta">'+escapeMaterialText(x.original_file_name)+' • '+escapeMaterialText(x.updated_at?new Date(x.updated_at).toLocaleString():'')+'</p><button type="button" data-open-notebook="'+escapeMaterialText(x.learning_path_id)+'">Open Notebook</button></article>').join(''):'<div class="notice">No Academic Notebooks created yet. Start with AI Notebook above.</div>';
+ }catch(e){host.innerHTML='<div class="notice">'+escapeMaterialText(e.message||'Unable to load notebooks.')+'</div>';}
+}
+function bloomTaxonomyReferenceHtml(){
+ const levels=[
+  {level:1,name:'Remember',meaning:'Recall facts, terms and basic concepts.',verbs:'Define, identify, list, name, recall'},
+  {level:2,name:'Understand',meaning:'Explain ideas or concepts in your own words.',verbs:'Describe, explain, summarize, classify, interpret'},
+  {level:3,name:'Apply',meaning:'Use knowledge, methods or procedures in a situation.',verbs:'Apply, demonstrate, calculate, implement, solve'},
+  {level:4,name:'Analyse',meaning:'Break information into parts and examine relationships.',verbs:'Analyse, compare, distinguish, examine, organise'},
+  {level:5,name:'Evaluate',meaning:'Make and justify a judgement using criteria or evidence.',verbs:'Evaluate, justify, critique, assess, recommend'},
+  {level:6,name:'Create',meaning:'Combine ideas to produce a new or original solution.',verbs:'Create, design, develop, formulate, construct'}
+ ];
+ const rows=levels.map(x=>'<tr><td><b>'+x.level+'</b></td><td><b>'+x.name+'</b></td><td>'+x.meaning+'</td><td>'+x.verbs+'</td></tr>').join('');
+ return '<div class="bloom-toggle"><button type="button" class="secondary" data-toggle-bloom aria-expanded="false">Show Bloom’s Taxonomy</button><div class="bloom-reference" data-bloom-reference hidden><h4>Revised Bloom’s Taxonomy</h4><p class="hint">Six cognitive process levels, from foundational recall to original creation. CO classifications are advisory and require teacher verification.</p><div style="overflow-x:auto"><table><thead><tr><th>Level</th><th>Category</th><th>Meaning</th><th>Common action verbs</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+}
+function notebookMappingTableHtml(content){
+ const rows=Array.isArray(content.rows)?content.rows:[];
+ const poCodes=[...new Set(rows.flatMap(x=>(Array.isArray(x.po_results)?x.po_results:[]).map(p=>String(p.po_code||'').trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(!rows.length)return '<div class="notice">No CO–PO mapping rows are available yet. Generate or retry the mapping after confirming the Course Outcomes.</div>';
+ if(!poCodes.length)return '<div class="notice">Mapping rows were returned without Programme Outcome columns. Check the AI response and regenerate.</div>';
+ const head='<thead><tr><th>Course Outcome</th>'+poCodes.map(po=>'<th>'+escapeMaterialText(po)+'</th>').join('')+'</tr></thead>';
+ const body=rows.map(row=>{
+  const byPo=new Map((Array.isArray(row.po_results)?row.po_results:[]).map(x=>[String(x.po_code||'').trim(),x]));
+  return '<tr><th scope="row">'+escapeMaterialText(row.co_code||'CO')+'</th>'+poCodes.map(po=>{
+   const item=byPo.get(po);if(!item)return '<td>—</td>';
+   return '<td><span class="mapping-value">'+escapeMaterialText(item.correlation||'Not specified')+'</span><span class="mapping-reason">'+escapeMaterialText(item.justification||'No justification supplied')+'</span></td>';
+  }).join('')+'</tr>';
+ }).join('');
+ return '<p class="hint">'+escapeMaterialText(content.notes||'CO–PO relationships generated from the detected Course Outcomes and active Programme Outcome master. Teacher verification is required.')+'</p><div class="notebook-mapping-wrap"><table class="notebook-mapping-table">'+head+'<tbody>'+body+'</tbody></table></div><p class="file-meta">Scroll horizontally to view all Programme Outcome columns on smaller screens.</p>';
+}
+function notebookContentHtml(content,sectionKey=''){
+ if(content?.status==='not_found')return (sectionKey==='course_outcomes'?bloomTaxonomyReferenceHtml():'')+'<div class="notice"><b>CO not found.</b> CO–PO mapping has not been generated because no explicit Course Outcomes were detected in the uploaded source. Other notebook sections remain available.</div>';
+ if(content?.status==='unavailable')return '<div class="notice"><b>Mapping unavailable.</b> '+escapeMaterialText(content.message||'The Programme Outcome master or AI mapping service is unavailable.')+'</div>';
+ if(content?.status==='generated'&&Array.isArray(content.rows)&&!content.rows.length)return '<div class="notice"><b>No mapping rows were returned.</b> Confirm the detected CO statements and retry mapping after checking the AI service response.</div>';
+ if(Array.isArray(content?.items)){
+  if(!content.items.length)return bloomTaxonomyReferenceHtml()+'<div class="notice">No Course Outcomes were detected. Bloom classification and CO–PO mapping require explicit CO statements in the source syllabus.</div>';
+  return '<p class="hint">Detected Course Outcomes with advisory Revised Bloom classification. Teacher verification is required.</p>'+bloomTaxonomyReferenceHtml()+content.items.map((co,i)=>'<div class="question"><b>'+escapeMaterialText(co.code||('CO'+(i+1)))+'</b><p>'+escapeMaterialText(co.statement||'')+'</p><div class="notebook-bloom"><span class="tag">Bloom level '+escapeMaterialText(co.level??'—')+' · '+escapeMaterialText(co.name||'Unclassified')+'</span><span class="file-meta">Action verb: '+escapeMaterialText(co.verb||'Not detected')+'</span></div><p class="file-meta">'+escapeMaterialText(co.reason||'Teacher review required.')+'</p><p class="file-meta">Source evidence: '+escapeMaterialText(co.evidence||'Not supplied')+'</p></div>').join('');
+ }
+ if(content?.notes?.units){const notes=content.notes;return '<p>'+escapeMaterialText(notes.overall_summary||'')+'</p>'+(notes.units||[]).map(u=>'<div class="question"><b>Unit '+escapeMaterialText(String(u.unit_no))+': '+escapeMaterialText(u.title)+'</b>'+((u.topics||[]).map(t=>'<p><b>'+escapeMaterialText(t.title)+'</b><br>'+escapeMaterialText(t.explanation||'')+'<br><span class="file-meta">Key terms: '+escapeMaterialText((t.key_terms||[]).join(', '))+'</span></p>').join(''))+'</div>').join('');}
+ if(content?.questions)return '<p><b>'+escapeMaterialText(content.title||'')+'</b> • '+content.questions.length+' items</p>'+content.questions.map((q,i)=>'<div class="question"><b>'+String(i+1)+'. '+escapeMaterialText(q.question||'')+'</b><p>'+escapeMaterialText(q.answer_guide||q.explanation||'')+'</p></div>').join('');
+ if(content?.slides)return '<p><b>'+escapeMaterialText(content.title||'')+'</b> • '+content.slides.length+' slides planned</p>'+content.slides.map((s,i)=>'<div class="question"><b>Slide '+(i+1)+': '+escapeMaterialText(s.title)+'</b><ul>'+((s.bullets||[]).map(b=>'<li>'+escapeMaterialText(b)+'</li>').join(''))+'</ul></div>').join('');
+ if(Array.isArray(content?.rows))return notebookMappingTableHtml(content);
+ return '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">'+escapeMaterialText(JSON.stringify(content,null,2))+'</pre>';
+}
+const notebookSubmenus=[
+ {key:'co_po',label:'CO–PO Mapping',sections:['course_outcomes','co_po_mapping']},
+ {key:'quiz_mcq',label:'Quiz & MCQ',sections:['quiz']},
+ {key:'question_bank',label:'Question Bank',sections:['question_bank']},
+ {key:'study_materials',label:'Study Materials',sections:['study_notes','presentation']}
+];
+let activeTeacherNotebookSubmenu='co_po';
+function renderTeacherNotebookSections(data,n){
+ const sections=data.sections||{};
+ const group=notebookSubmenus.find(x=>x.key===activeTeacherNotebookSubmenu)||notebookSubmenus[0];
+ const nav='<nav class="notebook-subnav" aria-label="Academic Notebook sections">'+notebookSubmenus.map(x=>'<button type="button" class="'+(x.key===group.key?'active':'secondary')+'" data-notebook-submenu="'+x.key+'">'+x.label+'</button>').join('')+'</nav>';
+ const cards=group.sections.filter(key=>Array.isArray(sections[key])&&sections[key].length).map(key=>{
+  const label=notebookSectionLabels[key],versions=sections[key],candidate=versions.find(x=>x.version_status==='candidate'),approved=versions.find(x=>x.version_status==='approved'),current=candidate||approved||versions[0];
+  const content=current.content||{},isCandidate=current.version_status==='candidate',editable=n.lifecycle_status==='draft';
+  const coSectionVersions=sections.course_outcomes||[];
+  const coCurrent=coSectionVersions.find(x=>x.version_status==='candidate')||coSectionVersions.find(x=>x.version_status==='approved')||coSectionVersions[0];
+  const hasDetectedCos=!!(coCurrent&&Array.isArray(coCurrent.content?.items)&&coCurrent.content.items.length);
+  const actions=(isCandidate&&editable?'<button type="button" data-approve-section="'+key+'" data-version-id="'+current.section_version_id+'">Approve this version</button>':'<span class="tag">'+escapeMaterialText(current.version_status==='approved'?'Approved version '+current.version_number:'Version '+current.version_number)+'</span>')+
+   (key==='co_po_mapping'&&editable&&hasDetectedCos?'<button type="button" class="secondary" data-generate-co-po>Generate / Retry CO–PO Mapping</button>':'')+
+   (key==='presentation'?'<button type="button" data-download-pptx>Download '+(isCandidate?'Draft':'Approved')+' PowerPoint (.pptx)</button>':'')+
+   (editable&&versions.filter(x=>['approved','superseded'].includes(x.version_status)).length>1?versions.filter(x=>x.version_status==='superseded').map(v=>'<button type="button" class="secondary" data-restore-section="'+key+'" data-version-id="'+v.section_version_id+'">Restore V'+v.version_number+'</button>').join(''):'');
+  const promptBox=editable&&key!=='youtube'?'<label>ASK THIS SECTION AI ASSISTANT</label><textarea rows="2" data-section-prompt="'+key+'" placeholder="Give a revision instruction for '+label+'…"></textarea><button type="button" data-chat-section="'+key+'">Regenerate this section</button>':'';
+  const editBox=editable?'<details style="margin-top:8px"><summary>Edit section JSON manually</summary><textarea rows="7" data-section-edit="'+key+'">'+escapeMaterialText(JSON.stringify(content,null,2))+'</textarea><button type="button" class="secondary" data-save-section="'+key+'">Save edited candidate</button></details>':'';
+  return '<article class="unit"><span class="tag">'+escapeMaterialText(label)+' • '+escapeMaterialText(current.version_status)+' • V'+current.version_number+'</span>'+notebookContentHtml(content,key)+'<div class="material-actions">'+actions+'</div>'+promptBox+editBox+'</article>';
+ }).join('');
+ const empty=cards?'':'<div class="notice">This notebook section has no generated content yet. Check the source upload and AI generation status, then retry the relevant section.</div>';
+ document.getElementById('teacherNotebookSections').innerHTML=nav+'<div class="notebook-section-cards">'+cards+empty+'</div>';
+ const videosHost=document.getElementById('teacherNotebookVideos');
+ videosHost.hidden=group.key!=='study_materials';
+}
+async function openTeacherNotebook(id){
+ const editor=document.getElementById('teacherNotebookEditor');editor.hidden=false;activeTeacherNotebookId=id;
+ document.getElementById('teacherNotebookSections').innerHTML='<div class="notice">Loading notebook sections…</div>';
+ try{
+  const r=await fetch('/api/v1/notebooks/'+encodeURIComponent(id),{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));
+  const data=await r.json();activeTeacherNotebookData=data;const n=data.notebook;activeTeacherNotebookSubmenu='co_po';
+  document.getElementById('teacherNotebookEditorTitle').textContent='Review, Edit & Publish — '+n.subject_name;
+  document.getElementById('teacherNotebookEditorMeta').textContent=[n.course_name,n.class_name,n.semester_name,n.original_file_name,'Status: '+n.lifecycle_status].filter(Boolean).join(' • ');
+  const sections=data.sections||{};
+  renderTeacherNotebookSections(data,n);
+  const videos=data.youtube_videos||[];
+  const videoCards=videos.map(v=>{
+   const decisions=n.lifecycle_status==='draft'?'<div class="material-actions"><button type="button" data-video-decision="approve" data-video-id="'+escapeMaterialText(v.recommendation_id)+'">Approve link</button><button type="button" class="secondary" data-video-decision="reject" data-video-id="'+escapeMaterialText(v.recommendation_id)+'">Reject link</button><span class="tag">'+escapeMaterialText(v.review_status)+'</span></div>':'<span class="tag">'+escapeMaterialText(v.review_status)+'</span>';
+   return '<article class="unit"><b><a href="'+escapeMaterialText(v.video_url)+'" target="_blank" rel="noopener">'+escapeMaterialText(v.title)+'</a></b><p class="file-meta">Duration: '+escapeMaterialText(formatVideoDuration(v.duration_seconds))+' • Views: '+Number(v.view_count||0).toLocaleString()+' • Likes: '+(v.like_count==null?'Not public':Number(v.like_count).toLocaleString())+'</p><p>'+escapeMaterialText(v.summary||'')+'</p>'+decisions+'</article>';
+  }).join('');
+  document.getElementById('teacherNotebookVideos').className='notebook-videos';document.getElementById('teacherNotebookVideos').innerHTML='<h3>YouTube video recommendations</h3><p class="hint">Five highest-view results where available; likes are a secondary ranking signal. Summaries are based on public title/description metadata, not video playback.</p>'+(videos.length?videoCards:'<div class="notice">No video recommendations are stored. Configure YOUTUBE_API_KEY to enable YouTube discovery.</div>');
+  let workflow='';
+  if(n.lifecycle_status==='draft')workflow='<button type="button" data-notebook-submit>Submit Notebook</button>';
+  if(n.lifecycle_status==='pending_review')workflow='<button type="button" data-notebook-review="approve">Approve review</button><button type="button" class="secondary" data-notebook-review="request_changes">Return for changes</button>';
+  if(n.lifecycle_status==='verified')workflow='<button type="button" data-notebook-publish>Publish Notebook</button>';
+  document.getElementById('teacherNotebookWorkflow').innerHTML=workflow;
+  document.getElementById('teacherNotebookEditorNotice').textContent='Candidate versions are temporary. Approved versions remain in history and can be restored. Student visibility begins only after publication.';
+  editor.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){document.getElementById('teacherNotebookEditorNotice').textContent=e.message||'Unable to open Academic Notebook.';}
+}
+function formatVideoDuration(value){if(value==null)return 'Not available';const n=Number(value);return Math.floor(n/3600)?Math.floor(n/3600)+'h '+Math.floor((n%3600)/60)+'m':Math.floor(n/60)+'m '+(n%60)+'s';}
+async function notebookAction(url,method='POST',body=null){
+ const options={method,credentials:'same-origin',headers:portalHeaders()};
+ if(body!==null){options.headers=portalHeaders({'Content-Type':'application/json'});options.body=JSON.stringify(body);}
+ const r=await fetch(url,options);if(!r.ok)throw new Error(notebookApiError(await r.json()));return r.json();
+}
+function showTeacherView(view){
+ const allowed=['dashboard','notebook','review','profile'];if(!allowed.includes(view))view='dashboard';
+ document.querySelectorAll('.teacher-view').forEach(x=>x.hidden=x.id!=='teacherView'+view.charAt(0).toUpperCase()+view.slice(1));
+ document.querySelectorAll('[data-teacher-view]').forEach(x=>x.classList.toggle('active',x.dataset.teacherView===view));
+ const profile=document.getElementById('profilePanel');profile.hidden=view!=='profile';
+ if(view==='dashboard')loadTeacherDashboard();
+ if(view==='notebook')loadTeacherAcademicPath();
+ if(view==='review')loadTeacherNotebooks();
+ if(view==='profile')loadMyProfile();
+}
+document.querySelector('.teacher-menu')?.addEventListener('click',e=>{
+ const shortcut=e.target.closest('[data-teacher-submenu-shortcut]');
+ if(shortcut){
+  activeTeacherNotebookSubmenu=shortcut.dataset.teacherSubmenuShortcut;
+  showTeacherView('review');
+  if(activeTeacherNotebookData)renderTeacherNotebookSections(activeTeacherNotebookData,activeTeacherNotebookData.notebook);
+  return;
+ }
+ const b=e.target.closest('[data-teacher-view]');if(!b)return;
+ showTeacherView(b.dataset.teacherView);
+ if(b.dataset.teacherView==='notebook'){
+  const submenu=document.getElementById('teacherNotebookSubmenu');
+  submenu.hidden=!submenu.hidden;b.setAttribute('aria-expanded',String(!submenu.hidden));
+ }
+});
+document.getElementById('teacherDashboard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-teacher-view]');if(b)showTeacherView(b.dataset.openTeacherView);});
+document.getElementById('teacherCreateNotebookBtn')?.addEventListener('click',createTeacherNotebook);
+document.getElementById('teacherRefreshBtn')?.addEventListener('click',loadTeacherDashboard);
+document.getElementById('teacherReviewRefreshBtn')?.addEventListener('click',loadTeacherNotebooks);
+document.getElementById('teacherNotebookList')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-notebook]');if(b)openTeacherNotebook(b.dataset.openNotebook);});
+document.getElementById('teacherNotebookEditor')?.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-notebook-submenu')){activeTeacherNotebookSubmenu=b.dataset.notebookSubmenu;renderTeacherNotebookSections(activeTeacherNotebookData,activeTeacherNotebookData.notebook);return;}
+ if(b.hasAttribute('data-toggle-bloom')){const panel=b.closest('.unit')?.querySelector('[data-bloom-reference]');if(panel){panel.hidden=!panel.hidden;b.textContent=panel.hidden?'Show Bloom’s Taxonomy':'Hide Bloom’s Taxonomy';b.setAttribute('aria-expanded',String(!panel.hidden));}return;}
+ try{
+  if(b.hasAttribute('data-generate-co-po')){b.disabled=true;await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/sections/co_po_mapping/generate','POST',{});await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-chat-section')){const key=b.dataset.chatSection,prompt=document.querySelector('[data-section-prompt="'+key+'"]').value.trim();if(!prompt)throw new Error('Enter a prompt for this section.');b.disabled=true;await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/sections/'+key+'/chat','POST',{prompt});await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-approve-section')){await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/sections/'+b.dataset.approveSection+'/approve','POST',{section_version_id:b.dataset.versionId});await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-restore-section')){await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/sections/'+b.dataset.restoreSection+'/restore/'+b.dataset.versionId);await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-save-section')){const key=b.dataset.saveSection,content=JSON.parse(document.querySelector('[data-section-edit="'+key+'"]').value);await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/sections/'+key,'PATCH',{content});await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-download-pptx')){const r=await fetch('/api/v1/notebooks/'+activeTeacherNotebookId+'/presentation.pptx',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));const blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='Academic-Notebook-Presentation.pptx';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  else if(b.hasAttribute('data-video-decision')){await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/videos/'+b.dataset.videoId+'/decision','POST',{decision:b.dataset.videoDecision});await openTeacherNotebook(activeTeacherNotebookId);}
+  else if(b.hasAttribute('data-notebook-submit')){if(!confirm('Submit this notebook for review? Students will not see it until published.'))return;await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/submit');await openTeacherNotebook(activeTeacherNotebookId);await loadTeacherNotebooks();}
+  else if(b.hasAttribute('data-notebook-review')){let comment='';if(b.dataset.notebookReview==='request_changes'){comment=prompt('Describe the changes required:')||'';if(!comment.trim())return;}await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/review','POST',{decision:b.dataset.notebookReview,comment});await openTeacherNotebook(activeTeacherNotebookId);await loadTeacherNotebooks();}
+  else if(b.hasAttribute('data-notebook-publish')){if(!confirm('Publish this notebook for students?'))return;await notebookAction('/api/v1/notebooks/'+activeTeacherNotebookId+'/publish');await openTeacherNotebook(activeTeacherNotebookId);await loadTeacherNotebooks();}
+ }catch(err){alert(err.message||'Notebook action failed.');}finally{b.disabled=false;}
+});
+/* Student course → subject → published notebook */
+async function loadStudentNotebookCourses(){
+ const course=document.getElementById('studentNotebookCourse'),subject=document.getElementById('studentNotebookSubject');
+ if(!course||!subject)return;course.innerHTML='<option value="">Loading academic courses…</option>';subject.innerHTML='<option value="">Select a course first</option>';subject.disabled=true;
+ try{
+  const r=await fetch('/api/v1/notebooks/student/courses',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));
+  const data=await r.json();course.innerHTML='<option value="">Select course</option>'+(data.items||[]).map(x=>'<option value="'+escapeMaterialText(x.course_id)+'">'+escapeMaterialText(x.course_name)+'</option>').join('');
+  document.getElementById('studentDashboardNotice').textContent=data.count+' course(s) are available in the academic catalogue. Select a subject to check for its published notebook.';
+  document.getElementById('studentDashboardMetrics').innerHTML='<article class="card"><b>Academic courses</b><h2>'+data.count+'</h2></article>';
+  if(!data.count)course.innerHTML='<option value="">No courses available</option>';
+ }catch(e){course.innerHTML='<option value="">Unable to load courses</option>';document.getElementById('publishedCatalogueNotice').textContent=e.message;}
+}
+let studentNotebookSubjectOptions=[];
+function renderStudentNotebookSubjectOptions(filter=''){
+ const subject=document.getElementById('studentNotebookSubject'),q=String(filter||'').trim().toLowerCase();
+ const items=studentNotebookSubjectOptions.filter(x=>[x.subject_name,x.class_name,x.semester_name].join(' ').toLowerCase().includes(q));
+ subject.innerHTML='<option value="">Select subject</option>'+items.map(x=>'<option value="'+escapeMaterialText(x.course_subject_id)+'">'+escapeMaterialText([x.subject_name,x.class_name,x.semester_name].filter(Boolean).join(' • '))+'</option>').join('');
+ subject.disabled=!items.length;if(!items.length)subject.innerHTML='<option value="">No matching subjects</option>';
+}
+async function loadStudentNotebookSubjects(courseId){
+ const subject=document.getElementById('studentNotebookSubject');subject.disabled=true;subject.innerHTML='<option value="">Loading subjects…</option>';document.getElementById('publishedCatalogueItems').innerHTML='';studentNotebookSubjectOptions=[];
+ if(!courseId){subject.innerHTML='<option value="">Select a course first</option>';return;}
+ try{const r=await fetch('/api/v1/notebooks/student/courses/'+encodeURIComponent(courseId)+'/subjects',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));const data=await r.json();studentNotebookSubjectOptions=data.items||[];renderStudentNotebookSubjectOptions(document.getElementById('studentNotebookSearch').value);document.getElementById('publishedCatalogueNotice').textContent=data.count+' subject(s) found. Selecting a subject without a published notebook will show Not Found.';}
+ catch(e){subject.innerHTML='<option value="">Unable to load subjects</option>';document.getElementById('publishedCatalogueNotice').textContent=e.message;}
+}
+async function findStudentNotebook(){
+ const id=document.getElementById('studentNotebookSubject').value,host=document.getElementById('publishedCatalogueItems'),notice=document.getElementById('publishedCatalogueNotice');
+ host.innerHTML='';if(!id){notice.textContent='Select a course subject to search for its notebook.';return;}
+ notice.textContent='Searching published Academic Notebook…';
+ try{
+  const r=await fetch('/api/v1/notebooks/student/subject/'+encodeURIComponent(id),{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));const data=await r.json();
+  if(!data.found){notice.textContent='Not found: no published Academic Notebook is available for this subject.';host.innerHTML='<div class="notice">Notebook not found. Please check again later.</div>';return;}
+  const n=data.notebook;
+  const content=n.content||{};
+  notice.textContent='Published notebook found • Version '+n.current_version+'.';
+  host.innerHTML='<article class="unit"><span class="tag">PUBLISHED • VERSION '+escapeMaterialText(n.current_version)+'</span><h3>'+escapeMaterialText(n.subject_name)+'</h3><p class="hint">'+escapeMaterialText([n.course_name,n.class_name,n.semester_name].filter(Boolean).join(' • '))+'</p>'+Object.entries(notebookSectionLabels).filter(([k])=>content[k]).map(([k,label])=>'<details open style="margin-top:10px"><summary style="font-weight:700;cursor:pointer">'+escapeMaterialText(label)+'</summary><div style="margin-top:10px">'+notebookContentHtml(content[k])+'</div></details>').join('')+'<h3 style="margin-top:14px">Approved YouTube videos</h3>'+((content.approved_youtube_videos||[]).map(v=>'<p><a href="'+escapeMaterialText(v.video_url)+'" target="_blank" rel="noopener">'+escapeMaterialText(v.title)+'</a> — '+escapeMaterialText(v.summary||'')+'</p>').join('')||'<p class="hint">No approved video links were included.</p>')+'</article>';
+  if(content.presentation?.slides?.length)host.querySelector('.unit')?.insertAdjacentHTML('beforeend','<button type="button" data-student-pptx style="margin-top:12px">Download approved PowerPoint</button>');
+ }catch(e){notice.textContent=e.message||'Unable to search for this notebook.';}
+}
+document.getElementById('publishedCatalogueItems')?.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-student-pptx]');if(!b)return;
+ try{const id=document.getElementById('studentNotebookSubject').value,r=await fetch('/api/v1/notebooks/student/subject/'+encodeURIComponent(id)+'/presentation.pptx',{credentials:'same-origin',headers:portalHeaders()});if(!r.ok)throw new Error(notebookApiError(await r.json()));const blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='Published-Academic-Notebook.pptx';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(err){alert(err.message||'Unable to download PowerPoint.');}
+});
+document.getElementById('studentSidebar')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-student-nav]');if(!b)return;
+ document.querySelectorAll('[data-student-nav]').forEach(x=>x.classList.toggle('active',x===b));
+ if(b.dataset.studentNav==='dashboard')document.getElementById('studentDashboard').scrollIntoView({behavior:'smooth',block:'start'});
+ if(b.dataset.studentNav==='library')document.getElementById('studentPublishedCatalogue').scrollIntoView({behavior:'smooth',block:'start'});
+ if(b.dataset.studentNav==='profile'){const panel=document.getElementById('profilePanel');panel.hidden=false;loadMyProfile();panel.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+document.getElementById('studentNotebookCourse')?.addEventListener('change',e=>loadStudentNotebookSubjects(e.target.value));
+document.getElementById('studentNotebookSubject')?.addEventListener('change',findStudentNotebook);
+document.getElementById('studentNotebookSearch')?.addEventListener('input',e=>renderStudentNotebookSubjectOptions(e.target.value));
+
+/* LOGIN AND ROLE ACCESS */
+function applyRolePermissions(role){
+  const roleKey=String(role||'').toLowerCase();
+  const isTeacher=roleKey==='teacher';
+  const isAdmin=roleKey==='admin';
+  const profilePanel=document.getElementById('profilePanel');
+  const teacherProfileHost=document.getElementById('teacherViewProfile');
+  const profileButton=document.getElementById('profileBtn');
+  if(isTeacher){teacherProfileHost.appendChild(profilePanel);profileButton.hidden=true;}
+  else{document.getElementById('portalMain').insertBefore(profilePanel,document.getElementById('teacherDashboard'));profileButton.hidden=false;}
+  const roleSidebarSlots={admin:'adminLogoutSlot',teacher:'teacherLogoutSlot',student:'studentLogoutSlot'};
+  const logoutButton=document.getElementById('logoutBtn');
+  const logoutSlot=document.getElementById(roleSidebarSlots[roleKey]||'');
+  if(logoutSlot)logoutSlot.appendChild(logoutButton);
+  document.getElementById('adminSidebar').hidden=!isAdmin;
+  document.getElementById('studentSidebar').hidden=roleKey!=='student';
+  document.getElementById('adminNav').hidden=!isAdmin;
+  profilePanel.hidden=true;
+  document.getElementById('studyMaterial').hidden=true;
+
+  document.getElementById('studentDashboard').hidden=roleKey!=='student';
+  document.getElementById('studentPublishedCatalogue').hidden=roleKey!=='student';
+  document.getElementById('teacherDashboard').hidden=!isTeacher;
+  document.getElementById('adminNav').hidden=!isAdmin;
+  document.getElementById('adminProgrammeManagement').hidden=!isAdmin;
+  ['adminOverview','adminHierarchy','adminPoMaster','adminUsers','adminDocuments'].forEach(id=>document.getElementById(id).hidden=true);
+  document.getElementById('courseSelectorPanel').hidden=true;
+  document.getElementById('practiceAssessment').hidden=true;
+  document.getElementById('coPoMapping').hidden=true;
+  document.getElementById('courseSelectorPanel').hidden=true;
+  const accessNotice=document.getElementById('roleAccessNotice');
+  accessNotice.hidden=!isAdmin;
+  accessNotice.textContent=isAdmin
+    ? 'Admin access is active. Use the Admin Dashboard modules to manage programmes and review institutional masters and architecture.'
+    : '';
+  document.getElementById('portalHeader').querySelector('.sub').textContent=
+    isAdmin?'ADMIN • SMART ACADEMIC PORTAL':
+    isTeacher?'TEACHER • SMART ACADEMIC PORTAL':
+    'STUDENT LEARNING SPACE • SYLLABUS • CO–PO MAPPING';
+  document.getElementById('portalMain').dataset.role=roleKey;
+}
+function showForcedPasswordChange(profile){
+  pendingIdentity=profile;
+  document.getElementById('loginScreen').hidden=true;
+  document.getElementById('passwordChangeScreen').hidden=false;
+  document.getElementById('portalHeader').hidden=true;
+  document.getElementById('portalMain').hidden=true;
+  document.getElementById('portalFooter').hidden=true;
+  document.getElementById('currentPassword').value='';
+  document.getElementById('newPassword').value='';
+  document.getElementById('confirmNewPassword').value='';
+  document.getElementById('passwordChangeError').style.display='none';
+  window.scrollTo(0,0);
+}
+function enterPortal(role){
+  applyRolePermissions(role);
+  document.getElementById('loginScreen').hidden=true;
+  document.getElementById('passwordChangeScreen').hidden=true;
+  document.getElementById('portalHeader').hidden=false;
+  document.getElementById('portalMain').hidden=false;
+  document.getElementById('portalFooter').hidden=false;
+  window.scrollTo(0,0);
+  render();
+  if(String(role).toLowerCase()==='admin'){showAdminTab('overview');}
+  if(String(role).toLowerCase()==='teacher'){showTeacherView('dashboard');}
+  if(String(role).toLowerCase()==='student'){loadStudentNotebookCourses();}
+  loadAcademicCatalogue();
+  loadMyProfile();
+}
+function activatePortal(profile){
+  currentUserId=profile.user_id||null;
+  const role=String(profile.role||'Student').toLowerCase();
+  if(!['admin','teacher','student'].includes(role)){
+    throw new Error('This account has an unsupported portal role. Contact the administrator.');
+  }
+  sessionStorage.setItem('siaPortalRole',role);
+  const displayName=String(profile.full_name||profile.display_name||profile.username||'User');
+  document.getElementById('welcomeGreeting').textContent='Welcome '+displayName+'!';
+  document.getElementById('heroHeading').textContent=role==='admin'?'ADMIN ACCESS':role==='teacher'?'TEACHER WORKSPACE':'STUDENT LEARNING SPACE';
+  document.getElementById('heroTitle').textContent=role==='admin'?'Institution access and administration.':role==='teacher'?'Plan effective student learning.':'Your semester, organised.';
+  document.getElementById('heroDescription').textContent=role==='admin'
+    ?'Your Admin identity is verified. Access institution administration modules from the Admin Dashboard.'
+    :role==='teacher'
+      ?'Create AI Academic Notebooks from syllabi, review generated sections and publish approved learning content.'
+       :'Select your course and subject to access published AI Academic Notebooks and approved learning resources.';
+  if(profile.must_change_password){
+    showForcedPasswordChange(profile);
+    return;
+  }
+  enterPortal(role);
+}
+
+document.getElementById('loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const loginId=document.getElementById('loginUsername').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  const error=document.getElementById('loginError');
+  const submit=event.currentTarget.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  error.style.display='none';
+  try{
+    const response=await fetch(AUTH_API+'/login',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({login_id:loginId,password})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Login failed.');
+    csrfToken=data.csrf_token||null;
+    document.getElementById('loginPassword').value='';
+    // The login response already contains the authenticated profile; avoid a second
+    // request that could fail after a session has been created.
+    activatePortal({
+      user_id:data.user_id,
+      institution_id:data.institution_id,
+      full_name:data.full_name,
+      role:data.role,
+      must_change_password:data.must_change_password,
+      csrf_token:data.csrf_token
+    });
+  }catch(err){
+    csrfToken=null;
+    error.textContent=err.message||'Unable to sign in. Please try again.';
+    error.style.display='block';
+    document.getElementById('loginPassword').value='';
+  }finally{
+    submit.disabled=false;
+  }
+});
+
+document.getElementById('passwordChangeForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const error=document.getElementById('passwordChangeError');
+  const currentPassword=document.getElementById('currentPassword').value;
+  const newPassword=document.getElementById('newPassword').value;
+  const confirmPassword=document.getElementById('confirmNewPassword').value;
+  const submit=event.currentTarget.querySelector('button[type="submit"]');
+  error.style.display='none';
+  if(newPassword.length<12){
+    error.textContent='The new password must contain at least 12 characters.';
+    error.style.display='block';return;
+  }
+  if(newPassword!==confirmPassword){
+    error.textContent='The new password and confirmation do not match.';
+    error.style.display='block';return;
+  }
+  submit.disabled=true;
+  try{
+    const response=await fetch(AUTH_API+'/change-password',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:portalHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({current_password:currentPassword,new_password:newPassword})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Password change failed.');
+    const profile={...pendingIdentity,must_change_password:false};
+    document.getElementById('passwordChangeScreen').hidden=true;
+    pendingIdentity=null;
+    activatePortal(profile);
+  }catch(err){
+    error.textContent=err.message||'Unable to change password.';
+    error.style.display='block';
+  }finally{
+    submit.disabled=false;
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click',async ()=>{
+  let response;
+  try{
+    response=await fetch(AUTH_API+'/logout',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:portalHeaders()
+    });
+  }catch(_){
+    alert('Unable to reach the server. You are still signed in.');
+    return;
+  }
+  if(!response.ok){
+    let message='Unable to sign out. Please try again.';
+    try{const body=await response.json();if(typeof body.detail==='string')message=body.detail;}catch(_){}
+    alert(message);
+    return;
+  }
+  csrfToken=null;
+  pendingIdentity=null;
+  sessionStorage.removeItem('siaPortalRole');
+  sessionStorage.removeItem('siaPortalToken');
+  document.getElementById('portalHeader').hidden=true;
+  document.getElementById('portalMain').hidden=true;
+  document.getElementById('portalFooter').hidden=true;
+  document.getElementById('passwordChangeScreen').hidden=true;
+  document.getElementById('loginScreen').hidden=false;
+  document.getElementById('loginUsername').value='';
+  document.getElementById('loginPassword').value='';
+  window.scrollTo(0,0);
+});
+
+// Rehydrate from the HttpOnly session cookie after reload or when opening another tab.
+(async function restoreBrowserSession(){
+  try{
+    const response=await fetch(AUTH_API+'/me',{credentials:'same-origin'});
+    if(!response.ok) return;
+    const profile=await response.json();
+    csrfToken=profile.csrf_token||null;
+    activatePortal(profile);
+  }catch(_){}
+})();
+</script></body></html>
